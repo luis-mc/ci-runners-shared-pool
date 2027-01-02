@@ -33,9 +33,10 @@ export const SCAN_WORDS = {
   // there, its button is off and says why.
   cloudName: 'AWS machine',
   cloudAddress: 'Your AWS account',
-  cloudSystem: 'Linux or Windows',
+  cloudSystem: 'Linux',
   cloudJoin: 'crsp starts an EC2 instance for you',
   cloudUnavailable: 'This controller cannot start AWS machines.',
+  cloudNotConnected: 'Connect AWS first, in Setup.',
   // LOOK417 (D801, F7): what the scan says about a Proxmox host or guest, and a Mac with Remote Login off.
   proxmoxContainer: 'Proxmox container. SSH is open',
   // LOOK423 (R3-3): the one Proxmox setting each guest needs, named before Pick so it is set in one visit to Proxmox.

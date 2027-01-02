@@ -340,6 +340,9 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 			return h, fmt.Errorf("database server: %s", b.redact(err.Error()))
 		}
 	}
+	if err := b.checkWorkDisk(ctx); err != nil {
+		return h, err
+	}
 	if err := b.ensurePool(ctx, plan.Pool); err != nil {
 		return h, err
 	}
@@ -586,8 +589,14 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 		b.unpin(name)
 		return err
 	}
+	if err := b.prepareHome(ctx, name, uid, p.ImageTag); err != nil {
+		b.unpin(name)
+		b.removeHome(ctx, name)
+		return err
+	}
 	if err := b.step(ctx, "pool create", args, ""); err != nil {
 		b.unpin(name)
+		b.removeHome(ctx, name)
 		return err
 	}
 	return nil
@@ -618,6 +627,7 @@ func (b *Backend) rebuildStale(ctx context.Context, pool string) error {
 		return err
 	}
 	b.unpin(pool)
+	b.removeHome(ctx, pool)
 	b.log("start", "Pool container rebuilt: settings changed ("+pool+")")
 	return nil
 }

@@ -255,12 +255,10 @@ export function RepositoriesPage() {
             {
               id: 'action',
               header: 'Action',
-              // LOOK328: one button for each state. Needs you: Fix. Not using the pool: Turn on. Using the pool: Turn off
-              // (quiet, never the danger fill: the pool can turn it on again). The rest is on the repository page.
+              // LOOK328: one button for each state. Not using the pool: Turn on. On the pool: Turn off (quiet, never the danger fill:
+              // the pool can turn it on again), and Fix first when it needs you (CRSP936). The rest is on the repository page.
               cell: (r) =>
-                r.needsYou ? (
-                  <LinkButton to={needsPath(r.repo.full_name)}>{W.fix}</LinkButton>
-                ) : r.publicOff ? (
+                r.publicOff ? (
                   // LOOK473 (LOOK408, D747): not offered while Public repositories is Off: the shared disabled-with-reason button; the reason is
                   // read out, not drawn, so the row stays one line. The one visible line and the link sit above the Public list.
                   <Button
@@ -278,17 +276,23 @@ export function RepositoriesPage() {
                     {W.turnOn}
                   </LinkButton>
                 ) : (
-                  <RowPressAction
-                    label={W.turnOff}
-                    name={r.name}
-                    press={{
-                      onPress: () =>
-                        void navigate(`${repositoryPath(r.repo.full_name)}/remove`),
-                      kind: 'default',
-                      disabled: !admin || whyNotRemove(r.repo) !== undefined,
-                      reason: session.whyNot('admin') ?? whyNotRemove(r.repo),
-                    }}
-                  />
+                  // CRSP936: every repository that is on has a quiet Turn off, whatever its state. Needs you adds Fix before it.
+                  <>
+                    {r.needsYou ? (
+                      <LinkButton to={needsPath(r.repo.full_name)}>{W.fix}</LinkButton>
+                    ) : null}
+                    <RowPressAction
+                      label={W.turnOff}
+                      name={r.name}
+                      press={{
+                        onPress: () =>
+                          void navigate(`${repositoryPath(r.repo.full_name)}/remove`),
+                        kind: 'default',
+                        disabled: !admin || whyNotRemove(r.repo) !== undefined,
+                        reason: session.whyNot('admin') ?? whyNotRemove(r.repo),
+                      }}
+                    />
+                  </>
                 ),
             },
           ];

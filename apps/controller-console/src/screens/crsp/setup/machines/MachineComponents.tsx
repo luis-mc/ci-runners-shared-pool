@@ -218,7 +218,9 @@ export function componentsOf(
       version: v.installed_version,
       ...(v.update_available && v.latest_version
         ? { why: W.newerWhy(v.latest_version) }
-        : {}),
+        : v.name === 'git' && v.from_distribution
+          ? { why: W.gitFromDistribution(v.latest_version ?? v.installed_version) }
+          : {}),
     });
   }
   return out;
@@ -256,8 +258,11 @@ function RowAction({
   why: string | undefined;
   /** The Doctor's fix that starts the engine, when the Doctor has one for this machine. */
   start: { run: () => void; busy: boolean } | undefined;
-  /** CRSP848: the runner app update, a press; Git has none and opens the Get-ready wizard. */
-  update: { run: () => void; busy: boolean };
+  /** CRSP848, CRSP937: the update of each program, a press. */
+  update: {
+    runnerApp: { run: () => void; busy: boolean };
+    git: { run: () => void; busy: boolean };
+  };
 }) {
   if (c.state === 'installed' || c.state === 'running' || c.state === 'current')
     return null;
@@ -268,19 +273,12 @@ function RowAction({
           {W.update}
         </Button>
       );
-    // The runner app has its own update (runners R5.38); Git is updated by the Get-ready wizard step for it.
-    if (c.id === 'runner_app')
-      return (
-        <Button busy={update.busy} busyLabel={W.updateBusy} onPress={update.run}>
-          {W.update}
-        </Button>
-      );
+    // CRSP937: each program has its own update, a press that says why when it fails (runner app: runners R5.38; Git: machines R5.11).
+    const one = c.id === 'git' ? update.git : update.runnerApp;
     return (
-      <LinkButton
-        to={readyAddress(m.id, c.system, 'ephemeral', machineTabPath(m.id, 'components'))}
-      >
+      <Button busy={one.busy} busyLabel={W.updateBusy} onPress={one.run}>
         {W.update}
-      </LinkButton>
+      </Button>
     );
   }
   const stopped = c.state === 'stopped';
@@ -336,9 +334,11 @@ export function MachineComponents({
   // CRSP848: the runner app update. While it runs the button is busy; a refusal or a failed runner says why under the table.
   const [updating, setUpdating] = useState(false);
   const [updateMessage, setUpdateMessage] = useState<string>();
+  const [updateDone, setUpdateDone] = useState<string>();
   const runUpdate = (): void => {
     setUpdating(true);
     setUpdateMessage(undefined);
+    setUpdateDone(undefined);
     void unwrap(
       client.POST('/api/v1/machines/{machineId}/runner-app/update', {
         params: { path: { machineId: m.id } },
@@ -364,7 +364,31 @@ export function MachineComponents({
         reload?.();
       });
   };
-  const update = { run: runUpdate, busy: updating };
+  // CRSP937: Git's update is a press too. A failure (the machine still takes jobs, the package manager said no) shows its real text.
+  const [updatingGit, setUpdatingGit] = useState(false);
+  const runGitUpdate = (): void => {
+    setUpdatingGit(true);
+    setUpdateMessage(undefined);
+    setUpdateDone(undefined);
+    void unwrap(
+      client.POST('/api/v1/machines/{machineId}/git/update', {
+        params: { path: { machineId: m.id } },
+      }),
+    )
+      .then((r) => {
+        if (r.ok) setUpdateDone(W.updateGitDone(r.version ?? ''));
+        else setUpdateMessage(W.updateFailed(W.git, r.reason ?? W.updateNoReason));
+      })
+      .catch((e: unknown) => setUpdateMessage(W.updateFailed(W.git, errorText(e))))
+      .finally(() => {
+        setUpdatingGit(false);
+        reload?.();
+      });
+  };
+  const update = {
+    runnerApp: { run: runUpdate, busy: updating },
+    git: { run: runGitUpdate, busy: updatingGit },
+  };
   const wanted = wantedOf(list);
   const fixes = useFixes(() => reload?.());
   const engine = findings.find(
@@ -430,6 +454,7 @@ export function MachineComponents({
           </Message>
         ) : null}
         {updateMessage ? <Message tone="problem">{updateMessage}</Message> : null}
+        {updateDone ? <Text>{updateDone}</Text> : null}
         <Table
           caption={W.caption(m.name)}
           columns={columns}

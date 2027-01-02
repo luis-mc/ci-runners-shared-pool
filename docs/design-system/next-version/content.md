@@ -811,6 +811,7 @@ The state word of a runner on the Runners screen (web-console R5.23, runners R5.
 | offline | GitHub lists the runner offline. Reason: "GitHub reports it offline". |
 | unknown | GitHub could not be read. Reason: "GitHub could not be read, so the state is not known". |
 | failed | The runner did not start. The reason line is the reason of the failure. |
+| Git cannot start jobs on this runner: it runs inside a locked Windows job. Restart the runner. | The reason line of a Windows runner that takes no new job because git, started in the jobs of its service, fails to start a job of its own (Windows error 50). It is shown as the reason of *Not clean*, and ends when the service runs again and git starts (runners R5.91, doctor R5.74; OPS149). |
 | offline, with "Waiting for GitHub to release the old session, until {time}" | After a hard restart GitHub still holds the runner's old session for a few minutes. A wait, never a failure (runners R5.95). The reason line ends with the time the wait is over. |
 | offline, with "GitHub still holds the old session of this runner after the wait window; look for a second listener or another machine that uses this runner name" | The wait is over and GitHub still refuses the session (runners R5.95). |
 | Remove | The action on the row of a failed runner (busy word: Removing). Asks first in the question card, which names the runner (UX-9, UX-62). |
@@ -1787,7 +1788,7 @@ The ten guide sections of the Help side menu, written from how the scheduler rea
 
 ## AWS Help topic words (CRSP878)
 
-The Help topic *AWS machines* says only what exists today. It is reworded back when the AWS machine is built (LOOK479). Words only; no rule or token changed.
+*Superseded by AWS Help topic words, CRSP885 and LOOK479 (below).* The Help topic *AWS machines* said only what existed then. Words only; no rule or token changed.
 
 | Word | Where and meaning |
 |---|---|
@@ -3131,6 +3132,7 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | Word | Where |
 |---|---|
 | The controller did not answer in time. | Failed state of any list or page load that ran past 30 seconds; Try again loads it again. |
+| The controller did not answer in time. Trying again in a moment, or press Try again. | Failed state of a first load that ran past the deadline: the load asks again by itself after 5 seconds (CRSP907). |
 | Reading the list from GitHub. | Repositories list while the controller's first GitHub sync runs (stale, no reason); the list reads again until the rows are there (CRSP657). |
 ## Settings rows words (LOOK126, Part 4 port)
 
@@ -4154,6 +4156,7 @@ Setup > Repositories, the Add and Remove repository wizards, the repository page
 | `removeFacts` | Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. |
 | `removeGuide` | Nothing changes until you press Remove. |
 | `removeDone` | is off the pool. |
+| `turnOnAgain` | Turn it on again |
 | `removeNotOn` | This repository is not on the pool. |
 | `stoppedNote` | Stopped. What finished stays; Continue picks up where it stopped. |
 | `failedNote` | Nothing else was changed. Try again runs the work again. |
@@ -5114,7 +5117,7 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Machines in the pool, lead | "Machines go on joining while you add the next one. A machine that needs you has its button in its row." |
 | Add a machine, after a hand-off | The wizard folds into the table. One button, "Add another machine", opens the next wizard; only one wizard is open at a time. |
 | Add a machine, step name | The step after Get ready is named "Verify", not "Check": Check is a retired word, as in the Turn on wizard. |
-| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux or Windows", How it can join "crsp starts an EC2 instance for you". Its button "Pick" is off, and its reason sits next to it: "This controller cannot start AWS machines." (until the controller can start one). |
+| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux" (CRSP884; it read "Linux or Windows" before), How it can join "crsp starts an EC2 instance for you". Its button "Pick" opens Add an AWS machine while AWS is connected (CRSP884); it is off with "Connect AWS first, in Setup." while AWS is not connected, and with "This controller cannot start AWS machines." when the controller has no AWS backend. |
 
 ## Repository page words, LOOK397 (owner D726)
 
@@ -5231,7 +5234,8 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
 | Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
 | Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
-| Runner page, facts | "System", "Runs as" (Persistent or Ephemeral), "Largest job", "State". The lead under the name: "{system}, persistent." or "{system}, ephemeral." |
+| Runner page, facts (CRSP935) | One grid on Overview: "State", "Largest job", "Labels (runs-on)", "Isolation", "Backend", "Machine", "Registered", "Runner version", "GitHub runner ID". No "System" row: the labels say it. "Runs as" only for "Ephemeral VM". No About tab. |
+| Machine Runners tab, job limit (CRSP935) | Column "Job limit" with "Small", "Medium" or "Large" ("not set" when none). The line above the table: "One job can use up to {n} CPUs, {n} GB of the machine's shared CI budget. Nothing is reserved for a runner." With several sizes: "One job can use up to 2 CPUs, 4 GB (Small), 4 CPUs, 8 GB (Medium) of the machine's shared CI budget. Nothing is reserved for a runner." |
 
 ## Machine page, one share and no Save (LOOK413, ported by LOOK430)
 
@@ -8516,6 +8520,7 @@ The Prompt layout draws the Overview as the approved review prototype does (D162
 | Word | Where |
 |---|---|
 | The controller did not answer in time. | Failed state of any list or page load that ran past 30 seconds; Try again loads it again. |
+| The controller did not answer in time. Trying again in a moment, or press Try again. | Failed state of a first load that ran past the deadline: the load asks again by itself after 5 seconds (CRSP907). |
 | Reading the list from GitHub. | Repositories list while the controller's first GitHub sync runs (stale, no reason); the list reads again until the rows are there (CRSP657). |
 ## Settings rows words (LOOK126, Part 4 port)
 
@@ -8682,6 +8687,7 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | Docker is not running | Start Docker (the agent action Start engine) | Starting Docker |
 | Containers cannot resolve names (Container DNS) | Fix container DNS (the agent action Fix container DNS) | Fixing |
 | Runners slow after an update (old limit) | Start runners again (the agent action Restart runner services) | Starting |
+| Runners slow after an update, on the PC that runs the controller | Open Updates (no fix button; the page restarts the service) | none |
 | A disk that is nearly full | Clean up now (the agent action Clean disk) | Cleaning up |
 | A flaky test | Re-run the failed job | Re-running |
 | A machine crsp cannot reach | I did this, check again | Checking |
@@ -8700,6 +8706,10 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | Flaky | {repository} failed a time zone test | {file} fails only in UTC+13; it passed on the last 5 runs of main. Likely the test, not the runner. |
 | Old limit | Runners on {machine} are running slowly after the update | Why: An update left them under an old speed limit, so jobs can run 20 to 100 times slower. Restarting the computer also clears it. Services: {services}. (The service names are only in this line, behind Details.) Saw: {n} runner(s) on {machine} still run under the old limit. What the button does: crsp starts its own runners on {machine} again. No other program is touched, and a runner with a job running waits. Ok: Runners on {machine} run at full speed. After the fix: {n} runner(s) started again. Details: {each service and what happened}. |
 | Slow GitHub | GitHub is slow to reach from {machine} | The agent on {machine} took {n} s to look up and connect to GitHub. The lookup took {n} s and the secure connection {n} s. Runner services on this machine go through the same network, so jobs start late. (no button; a lookup or connect that fails says {machine} cannot reach GitHub from the agent) |
+| Slow Windows start | Windows jobs are slow to start on {machine} | A Windows VM job on {machine} takes {n} s to start, in the middle of the last {n} starts. The aim is {n} s. The longest part is {part}. Each part took, in the middle of the last {n} starts: {parts}. (no button; the parts are making the job disk, creating the VM, closing the network, booting Windows, waiting for the runner service in the VM) |
+| Windows start fine | Windows jobs start in {n} s on {machine} | Each part took, in the middle of the last {n} starts: {parts}. |
+| Slow git | Git is slow for the runners on {machine} | Saw: Git took {n} s to reach GitHub as {account} on {machine}. Why: the same git is quick for the owner's account, so the limit is on the runner account, often an old speed limit left by an update. Jobs that clone or fetch on this machine start late. What to do: restart the computer, or start the runners again (no button). A git that does not answer in 10 s says Git is very slow for the runners on {machine}; a git that fails says Git fails for the runners on {machine} |
+| Git skips the mirror | Runners on {machine} do not use the git mirror | Saw: {n} repositor(y/ies) of the git mirror have no rewrite for {account} on {machine}. Jobs on this machine fetch these from GitHub, not from the mirror: {repositories}. What to do: set the git rewrite for the runner account again, so its fetches go to the mirror (no button). Quick and rewritten says Git is quick for the runners on {machine} and Runners on {machine} use the git mirror |
 | Leftovers | {n} runner services left by an older install | They take no jobs; removing them frees their names and disk. |
 | Link | Open {machine} (to the machine's page) |
 
@@ -9542,6 +9552,7 @@ Setup > Repositories, the Add and Remove repository wizards, the repository page
 | `removeFacts` | Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. |
 | `removeGuide` | Nothing changes until you press Remove. |
 | `removeDone` | is off the pool. |
+| `turnOnAgain` | Turn it on again |
 | `removeNotOn` | This repository is not on the pool. |
 | `stoppedNote` | Stopped. What finished stays; Continue picks up where it stopped. |
 | `failedNote` | Nothing else was changed. Try again runs the work again. |
@@ -10523,7 +10534,7 @@ The words of the console's Turn on: Review, Apply and Done. Taken from the proto
 | Machines in the pool, lead | "Machines go on joining while you add the next one. A machine that needs you has its button in its row." |
 | Add a machine, after a hand-off | The wizard folds into the table. One button, "Add another machine", opens the next wizard; only one wizard is open at a time. |
 | Add a machine, step name | The step after Get ready is named "Verify", not "Check": Check is a retired word, as in the Turn on wizard. |
-| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux or Windows", How it can join "crsp starts an EC2 instance for you". Its button "Pick" is off, and its reason sits next to it: "This controller cannot start AWS machines." (until the controller can start one). |
+| Add a machine, AWS machine row | The last row of the Find list: Name "AWS machine", Address "Your AWS account", System "Linux" (CRSP884; it read "Linux or Windows" before), How it can join "crsp starts an EC2 instance for you". Its button "Pick" opens Add an AWS machine while AWS is connected (CRSP884); it is off with "Connect AWS first, in Setup." while AWS is not connected, and with "This controller cannot start AWS machines." when the controller has no AWS backend. |
 
 ## Repository page words, LOOK397 (owner D726)
 
@@ -10640,7 +10651,7 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
 | Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
 | Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
-| Runner page, facts | "System", "Runs as" (Persistent or Ephemeral), "Largest job", "State". The lead under the name: "{system}, persistent." or "{system}, ephemeral." |
+| Runner page, facts (CRSP935) | One grid on Overview: "State", "Largest job", "Labels (runs-on)", "Isolation", "Backend", "Machine", "Registered", "Runner version", "GitHub runner ID". No "System" row: the labels say it. "Runs as" only for "Ephemeral VM". No About tab. |
 
 ## Machine page, one share and no Save (LOOK413, ported by LOOK430)
 
@@ -10746,6 +10757,57 @@ Owner D826 and D827 (29 Dec 2026), prototype approved the same day; the button i
 | Not needed row | State Not needed; Needed by line: "{Needed by} Nothing on this machine uses {name}. It becomes a problem only when a runner or a setting needs it." |
 | Stopped row | "{Needed by} It is installed but not running." |
 | Git and runner app rows (CRSP848) | Names Git and Runner app; version = the installed one; state Up to date or Update available; Needed by: Every runner needs it. and, when a newer one is out, Version {latest} is out.; button Update (busy Updating). After a failed update, under the table: {name} was not updated. {reason}; when a runner waits for its job: {runner} waits for a job to end. Press Update again when it has. (no reason given: The machine gave no reason.). An update is never an issue and never counts in "needs {n} components". |
+| Git from the distribution (CRSP937) | On Debian, Ubuntu and Fedora the Git row is compared with what the package manager can install, not with upstream. When nothing newer can be installed the state is Up to date, there is no button, and Needed by reads: Git comes from this machine's distribution: {version} is the newest it offers. When the package manager offers a newer one the row reads Update available with Version {latest} is out. and the button Update (busy Updating). Windows and macOS keep the upstream check. |
+| Git update result (CRSP937) | After a press that worked, under the table: Git is now {version}. After a failure the real text the machine or the controller gave: Git was not updated. {reason}; a machine that takes jobs: Git was not updated. Drain the machine first; a command runs only when no job can start or run. The same words are in the machine's Activity as An update of a program on a machine failed: Git: {reason}. |
+| Queued job has no runner: slots (OPS150) | One line: A queued job in {repo} gets no runner: every ephemeral runner of the machine is in use ({used} of {limit} slots: {n} running a job, {n} waiting for GitHub with no job yet, {n} waiting for GitHub for a job that ended, being removed, {n} not made by the demand loop). Only the kinds that are present are named; the line has no clock, so it does not change each minute. |
+| Issues tab | Only needed components that are missing, stopped or do not answer: "{name} is missing", "{name} is stopped" (word stopped), "{name} does not answer". A Not needed component never appears. |
+
+## Repository list tick words and AWS tab words (LOOK370, LOOK-compare112)
+
+| Where | Words |
+|---|---|
+| Repository list, bar under the list (a row that does not use the pool has a tick) | Nothing selected; {n} selected; the primary Turn on, or Turn on {n}; disabled reason: Tick at least one repository under Not using the pool.; tick label: Tick {name} to turn it on |
+| AWS tab (Setup > Pool configuration) | Note: AWS is off in Where jobs run, so no job goes to it. (Open Where jobs run); lead: When a job leaves your machines and AWS is the next place, crsp starts one AWS machine for that job...; panes AWS (Status on or off, Label, Spent this month), Limits (Label, Price per minute (USD), Most money a month, Minutes for one repository a month, Minutes for all repositories a month, Runs {system}) and AWS machines now (empty line: No job runs on AWS now.); errors: AWS needs a label while it is on.; saved: AWS saved. |
+
+## Doctor words (LOOK492, LOOK493)
+
+The words the port of the prototype's Doctor adds or changes (owner 21 Dec 2026). One source in the code: `apps/controller-console/src/screens/doctor/doctorWords.ts`. They replace the CRSP745 rows where both say the same thing.
+
+| Where | Words |
+|---|---|
+| Title line counts | {n} to fix · {f} failed · {w} warnings · {p} pass (to fix = the rows of the To fix tab) |
+| Live mark sentence | {n} to fix · {f} failed · {w} warnings · {p} pass · {time} / Nothing to fix · 0 failed · {w} warnings · {p} pass · {time} |
+| Tabs of the page (label Doctor) | To fix {n} (To fix when none) / Checks {n} / Failed {n} / Warnings {n} / OK {n} |
+| Empty tabs | Nothing to fix. Every check passes or only gives a note. / No check failed. / No check gives a warning. / No check passed yet. |
+| Tab notes | Every check crsp runs, each with its last status and the time it ran. While a run is going, each row shows its own state. / The checks that failed, each with its own result. The To fix tab says what to do. / The checks that give a warning. Nothing stops, but each needs a look. / The checks that passed at the last run. |
+| Checks table | Last checked, Status, Area, Machine or item, Issue; link See issue; caption All checks; line {f} failed · {w} warnings · {p} passed · Last run {time} |
+| Checking | Checking {done} of {total} (button and header); Starting the checks; Stop checking (busy Stopping); Checks done (the Progress bar) |
+| While it checks | Each check keeps its result of {time} until its new result arrives. / Each result appears as its check ends.; Waiting on {check} ({s} s) / Waiting on {check} ({s} s) and {n} more; row states waiting, checking, last result, no result yet |
+| After it | Checked {total} checks at {time}, in {s} s. / Stopped after {done} of {total}. The other checks keep their result of {time}. |
+| Row button, nothing for the owner to press here | Check again (busy Checking); it replaces I did this, check again |
+| Missing-runner finding | Open {machine} runners / Add a machine |
+| App permission row and dialog | Give the App the permission; title Give the App the Actions permission; step 1 the App's permissions page, toggle Actions: Read and write; step 2 accept on the installation page; status words done, now, later; Close; line while it waits; Done, the permission is on |
+
+## Runners pane counts and jobs line, CRSP830
+
+Words on the machine's Runners tab, pane "Runners" (source `PROPOSAL_WORDS`, `runnermodel/words.ts`). The pane no longer shows one number: rules and running runners are counted apart.
+
+| Where | Words |
+|---|---|
+| Counts line | {r} rule(s), {n} running now (for example "1 rule, 0 running now") |
+| Jobs line, one per per-job rule | Jobs start containers as needed, up to {n} at once (virtual machines for a VM rule) |
+| Primary after a per-job line is turned on | Create {n} Linux runners |
+| Secondary while the rows equal the suggestion | This is crsp's suggestion (disabled) |
+
+## Fix did not finish and a component that is silent, CRSP829
+
+| Where | Words |
+|---|---|
+| Fix row after 90 s without an end | Did not finish in 90 s (the fix button is there again) |
+| Components, State | Does not answer (installed but silent); reason: It is installed but does not answer. when the server gives none |
+| Issues row of such a component | {name} does not answer |
+| Components, Version | not reported (installed, the agent gave no version) |
+
 | Issues tab | Only needed components that are missing, stopped or do not answer: "{name} is missing", "{name} is stopped" (word stopped), "{name} does not answer". A Not needed component never appears. |
 
 ## Repository list tick words and AWS tab words (LOOK370, LOOK-compare112)
@@ -10801,12 +10863,29 @@ Owner decision 30 Dec 2026 (prototype LOOK512, port CRSP859). One source: `PROPO
 | Where | Words |
 |---|---|
 | Primary button of the pane | "Apply changes", always. Busy: "Applying". |
-| Reason beside the button while it is disabled | "No changes" (the rows equal what is made); "Apply changes waits for {machine} to come back." (offline); "{n} runner(s) is/are not online yet. Nothing else has changed."; "Choose at least one runner." (nothing is on and nothing is made) |
+| Reason of the button while it is disabled (read out; drawn once, in the footer, D832) | "No changes" (the rows equal what is made); "Apply changes waits for {machine} to come back." (offline); "{n} runner(s) is/are not online yet. Nothing else has changed."; "Choose at least one runner." (nothing is on and nothing is made) |
 | Footer line | Progress while it works ("Adding runner {i} of {n}"); then "Applied. {n} runner rule(s) saved." (n = the rules this press saved; it goes when a row is edited again); else "Will {list}." ("Will turn on Linux containers.", "Will add 2 Windows runners."); "Nothing has changed since the runners were made." only when the numbers match and runners exist |
 | Lead of the pane | Made: "Change a count or a size, then press Apply changes below. Nothing changes before that." Pending: "crsp looked at {machine} and suggests these runners. Nothing is made until you press Apply changes below." |
 | Offline banner (note) | "The machine is offline. Waiting for {machine} to come back; nothing to change here." |
 | Job banner (needs you) | "A queued job in {repo} gets no runner: this machine makes no {System} runner. Set a number below, then press Apply changes." ("{n} queued jobs in {repo} get no runner: ..."). Shown only while the job is queued with wait reason `no_runner_with_labels`, not while the machine is offline. |
 | Removed | The circular line "Linux containers are off for this machine. Turn them on in Runners." ends at "Linux containers are off for this machine." |
+
+## Removing runners words, LOOK510
+
+Owner decision D834 (prototype LOOK510, port CRSP920). One source: `REMOVAL_WORDS` (`screens/runnermodel/words.ts`); the step names come from the controller's plan, `REMOVE_WORDS` of the runner page. Rules: CORE-3, CORE-4, CORE-5, UX-6, UX-13, UX-38. The change is one job: one headline, one bar, the steps of the runner that goes now; the pane is locked until it ends.
+
+| Where | Words |
+|---|---|
+| Headline (note) | "Removing {n} runner(s): {runner} ({k} of {n}), step {i} of {total}: {step}" (the "({k} of {n})" only when n is more than 1); after Stop: "Stopping after this step: {runner} ..., step {i} of {total}: {step}" |
+| Bar | Name "{done} of {all} steps done" |
+| Steps table | Caption "Steps to remove {runner}"; columns Step, State; states waiting, now, done, failed, skipped |
+| Note under the table | "The runners cannot be changed while they are being removed."; after Stop: "The step that runs now finishes first; the runners not started stay untouched." |
+| Primary while it runs | "Removing {n} runner(s)" (disabled); footer and reason: "Removing {n} runner(s): the runners cannot be changed until it ends. Press Stop to end it." |
+| Stop | "Stop", busy "Stopping" |
+| Stopped (needs you) | "Stopped. {x} of {n} runner(s) removed. Removed: {names or none}. Left untouched: {names or none}."; buttons Close, Try again |
+| Failed (problem) | "{runner} was not removed: {step} failed. {reason, or The controller gave no reason.} Press Try again to continue with {names}. The steps already done are not repeated."; buttons Close, Try again (busy Try again) |
+| Done | "{n} runner(s) removed: {names}."; button Close |
+| No confirm dialog | The edited rows and the footer "Will remove 2 Windows runners." are the confirm |
 
 ## Linux containers on or off words, LOOK511
 
@@ -10824,3 +10903,101 @@ Owner decision 29 Dec 2026 (prototype LOOK511, port CRSP859). One source: `LINUX
 | Docker or WSL 2 missing | Disabled Off switch with "Not set up"; line "Cannot be turned on: {why}"; link "Set up" (Components tab) |
 | Footer when changed | "Will turn on Linux containers.", "Will turn off Linux containers.", "Will change the most jobs at once of Linux containers." |
 
+## Connect AWS words, CRSP882
+
+The Connect AWS wizard and the connected view of the AWS tab (Setup > Pool configuration > AWS; aws-overflow 4.2 and 4.3). One source in the code: `apps/controller-console/src/screens/crsp/setup/configuration/awsConnectWords.ts`. Rules: CORE-1, CORE-2, CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, UX-5, UX-9, UX-30, UX-38, UX-54, UX-58, UX-62.
+
+| Where | Words |
+|---|---|
+| Wizard name and steps | Connect AWS; steps Limits, Review, Connecting, Done |
+| First run | Run jobs on AWS when your machines are busy; You need an AWS account and permission to create a CloudFormation stack. / crsp creates a role that can only start and end crsp machines, in one region. / Connecting costs nothing; each job costs what AWS charges for its machine.; primary Start |
+| Step 1, Limits | Region (help: The AWS region where crsp starts machines.); Sizes (help: Pick up to 6. crsp starts a machine of one of these sizes.) with the rows 2 CPUs, 4 GB, Linux x64 / 4 CPUs, 8 GB, Linux x64 / 8 CPUs, 16 GB, Linux x64 and the same three for Linux Arm64; Most machines at once; Longest job in minutes (The most is 360.); Monthly limit; Idle hours before an AWS machine is ended; primary Next; errors Pick at least one size. / Pick a region. |
+| Step 2, Review | crsp will make on this computer: A private certificate authority and a certificate for this controller, kept in the key store of this computer.; The AWS stack will make in your account: One role, one trust anchor, one profile, one network with no inbound access and one budget of {n} USD a month. / The role can start machines in {region} of the sizes {sizes}, only with the tag crsp-controller. / It can end only machines with that tag, and read machine and network facts in that region. / It cannot read your data, change IAM, or touch any other machine.; line Opens no page and changes nothing in AWS.; primary Make the key and the AWS file |
+| Step 3, Connecting | Waiting for you in AWS; the file line {name}. SHA-256 {sha}.; buttons Download the AWS file and the link Open AWS CloudFormation; the five numbered lines (Choose Upload a template file, then the file you downloaded. / Press Next twice. / Tick I acknowledge that AWS CloudFormation might create IAM resources. / Press Submit and wait for CREATE_COMPLETE, about 3 minutes. / Open Outputs and press the copy icon beside ConnectionString.); box Paste the connection string (help: The value of ConnectionString in the stack's Outputs. It holds no secret.); primary Test connection (busy Testing), then Test again; disabled reason Paste the connection string from the stack's Outputs.; refused string That is not the connection string of this controller's stack. Copy ConnectionString from the stack's Outputs. |
+| Paused, stopped | Waiting for the connection string. The key made on this computer is kept. (primary Go on); The key was made on this computer and is now deleted. If you created the stack, delete it in AWS. |
+| Done | AWS is connected.; facts Account (ending in {last 4}), Region, Keys kept in, Last check; The last check is more than a day old. Check again.; primary Check again; button Disconnect AWS |
+| Disconnect question | Disconnect AWS?; crsp stops using AWS. Nothing is lost on your side.; Every AWS machine crsp started ends now. / The key on this computer is deleted. / The stack stays in AWS until you delete it.; button Disconnect AWS (busy Disconnecting); result AWS is disconnected. Delete the stack in AWS when you no longer need it. |
+| AWS switch | Off with the reason Connect AWS first. until AWS is connected; This controller cannot start AWS machines. when the controller has no AWS backend |
+
+Not built in this step: the CloudShell way (aws-overflow option B), the email for budget alerts, and the certificate renewal.
+
+## AWS machine words, CRSP884
+
+The Add an AWS machine wizard (`/pool/machines/add/aws`), the page of one AWS machine (`/pool/machines/cloud/{id}`) and the AWS machines table of the AWS tab (decision 0010). One source in the code: `apps/controller-console/src/screens/machines/awsMachineWords.ts`. Rules: CORE-1 to CORE-7, UX-5, UX-30, UX-38, UX-54, UX-58, UX-62.
+
+| Where | Words |
+|---|---|
+| Wizard name and steps | Add an AWS machine; steps System, Size, Review, Done |
+| First run | Start a machine in your AWS account; crsp starts one machine, and it joins the pool when it is up. / You pay AWS for the hours it runs. crsp ends it after it has had no job for the idle hours you chose. / Nothing on its disk is kept when it ends.; primary Start. While AWS is not connected: AWS is not connected. Connect it in Setup, on the AWS tab, first.; link Open the AWS tab; Start is off with the same reason |
+| Step 1, System | System (help: Only Linux runs on AWS machines.); Linux x64, Linux Arm64; primary Next |
+| Step 2, Size | Size (help: The sizes you allowed when you connected AWS.); each row "{type}: {n} CPUs, {g} GB, about {usd} USD an hour"; only the sizes of the system; Name (help: Letters, digits and dashes. Empty gives a name made for you.); none allowed: You allowed no size for this system. Change the sizes on the AWS tab. |
+| Step 3, Review | One {size} machine with {system} in {region}. / It joins the pool by itself, with a join code that works once.; About {usd} USD an hour. AWS machines cost {spent} of your {limit} USD limit this month.; These prices are estimates at AWS list prices. Your AWS bill is the true cost.; primary Start the machine (busy: Starting the machine) |
+| Step 4, Done | The machine is starting. It joins the pool in a few minutes.; primary Open the machine; secondary Add another |
+| AWS tab, table | Caption AWS machines; columns Name (a link to the page), State, Size, System; empty: No AWS machine yet.; link Add an AWS machine |
+| Machine page, facts | State (Starting, Running, Ending, Ended), Size ({type} ({n} CPUs, {g} GB)), System, Region, Instance, Started, Ended (with why: You ended it. / It had no job for the idle hours. / The monthly limit was reached. / AWS no longer had the instance. / crsp found it was not wanted and ended it. / AWS was disconnected.), Price (About {usd} USD an hour), AWS machines this month ({spent} of {limit} USD) |
+| Machine page, buttons | Terminate (question: Terminate this machine?; The instance ends in AWS. This cannot be undone.; Nothing on its disk is kept. / A machine with a job running is not ended; wait for the job. / You can start a new machine with the same name afterwards.; busy: Ending the machine); for an ended machine Start a new machine (busy: Starting the machine); link Back to the AWS tab. There is no Stop. |
+| Machine page, note | The machine page costs are estimates at AWS list prices. |
+| Not found | There is no such AWS machine. |
+
+## AWS Help topic words, CRSP885 and LOOK479
+
+The Help topic *AWS machines: pay per job, or persistent* (`apps/controller-console/src/screens/help/topics.tsx`) has both ways again (CRSP885) and each sentence says what the console does now (LOOK479). Words only; no rule or token changed. Rules: CORE-1 (honest), CORE-3.
+
+| Word | Where and meaning |
+|---|---|
+| AWS machines: pay per job, or persistent | Title of the topic. |
+| Two ways to use AWS. Both run in your own AWS account. | Lead of the topic. |
+| AWS as a place: pay per job | Heading of the first way. |
+| crsp starts one machine for one waiting job and ends it when the job ends. / Cost: only the minutes a job ran. Nothing runs, and nothing is billed, while no job waits. / Caches: none are kept. Every job starts on a clean machine. / Best for: a few jobs now and then, when your own machines are full or off. | The first way, as it was before CRSP878. |
+| Today this way keeps your choice only: you connect AWS and turn the place on in Where jobs run, but crsp does not start a machine for a waiting job yet. | The one sentence that keeps the first way honest until a machine per job is built. |
+| Persistent AWS machine: always on | Heading of the second way (it no longer says "not available yet"). |
+| crsp starts an instance that joins the pool like any machine. It stays until you terminate it, or until it has had no job for the idle hours you chose. | Its line. It does not say "until you stop it": there is no Stop. |
+| Cost: by the hour, all the time the instance exists, with or without jobs. crsp ends every AWS machine when the month reaches the limit you set. / Caches: they stay warm between jobs while the instance exists. Nothing on its disk is kept after it ends. / Best for: steady work that needs a bigger or different machine than yours. | Its cost, caches and best-for lines. |
+| First connect AWS on the AWS tab. Then Add a machine, and pick the AWS machine row: choose Linux x64 or Arm64 and a size, and crsp starts it. Each AWS machine has its own page with Terminate, and Start a new machine once it has ended. There is no Stop. | How to get one. |
+| Open Where jobs run / Add a machine / Open the AWS tab | The three buttons. |
+| An AWS account connected for a persistent AWS machine also opens the AWS tab in Pool configuration, even while AWS is off in Where jobs run. | The closing sentence, as before CRSP878. |
+
+## Runner clean-up reason words, OPS145
+
+The reason that follows *Not clean:* on the runner's page and in the State cell (the existing line `Not clean: {reason}. It takes no new job until it is clean.`) when a program still holds a file of the last job. Words only; no rule, token or component changed. The reason is written by the hook and the agent (`apps/controller/internal/hooks/clean.go`) and shown as it is. Rules: CORE-1 (honest state), CORE-5 (plain words), CORE-6 (say what the owner can do).
+
+| Word | Where and meaning |
+|---|---|
+| the clean-up of the last job left {path} in place | The start of the reason: what stayed. |
+| held by {program} (pid {n}) | The program that holds the file. |
+| after {n} tries | How many times crsp tried to remove it, with a growing wait, before it gave up. |
+| crsp left {program} (pid {n}) running because the job did not start it | A program that holds a file but is not the job's (the container engine, a scan): crsp does not end it, and says so. |
+
+## WSL that does not answer, OPS147
+
+Words of the Doctor row `machine.engine` and of the Dependencies and machine lines while `wsl.exe` does not answer. They use the Doctor row and its Why, Fix and steps-by-hand parts; no button, no new component. `{machine}` is the machine's name.
+
+| Where | Words |
+|---|---|
+| The line on the machine and in Dependencies | WSL is not answering. Restart the WSL service. crsp waits and restarts nothing by itself. |
+| Doctor row, title | WSL is not answering on {machine} |
+| Doctor row, Saw | WSL is not answering on {machine}. crsp started no second wsl.exe while it waits. |
+| Doctor row, Why | Container runners cannot start here until WSL answers. crsp waits and restarts nothing by itself. |
+| Doctor row, Fix it (by hand, admin, no button) | Restart the WSL service: open PowerShell as administrator, run the line below, then run the check again. Code: Restart-Service WSLService |
+| Doctor row, steps by hand (Windows) | 1. Open PowerShell as administrator. 2. Run the line below. It restarts the WSL service. Do not use wsl --shutdown: it hangs while WSL is stuck. 3. Check it worked with wsl --status in the same PowerShell. |
+
+## Start time on the machine page, CRSP928
+
+Words of the pane *Start time* on the Overview of a machine that starts Windows virtual-machine jobs (runners R5.161, owner decisions D292 to D296). It is built of shared parts (Pane, FactGrid, MeterList with LevelBar, Table, Message, Status); it has no button, because the cause is the image, the disk or the machine. The part names are the Doctor's (`machine.vm.start`). `{n}` is a count, `{part}` a part name in lower case.
+
+| Where | Words |
+|---|---|
+| Pane title | Start time |
+| Lead | Each Windows job starts its own virtual machine. This is where that wait goes. |
+| Facts | Usual start; Aim; Against the aim; Longest part; Read from |
+| Usual start value | {time} |
+| Against the aim value | Within the aim / Over the aim |
+| Read from value | the last {n} starts on this machine (the last 1 start on this machine) |
+| Parts, in start order | Making the job disk; Creating the VM; Closing the network; Booting Windows; Waiting for the runner service in the VM |
+| Bars title | Where the start time goes |
+| Note, fewer than 10 starts | Only {n} starts so far. The usual time firms up from 10 starts. (Only 1 start so far.) |
+| Note, over the aim | Windows jobs start slower than the aim. The longest part is {part}. The cause is the image, the disk or this machine, so there is nothing to press here. |
+| No start yet | No Windows job has started a virtual machine on this machine yet. The times show here after the first one. |
+| Table title | Latest starts |
+| Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
+| Runner kind of a Hyper-V runner | Ephemeral VM |

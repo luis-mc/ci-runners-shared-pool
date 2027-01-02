@@ -3,8 +3,8 @@
 // GitHub runner id), Dependencies (the keep setting with its pool default, the cache size when measured, Clear now with one
 // confirmation), the recommendations and the actions. The one primary is Save in the bottom bar for the keep setting; it says
 // nothing until the setting changed. No Now pane, no last jobs (LOOK327, D599).
-// LOOK455, LOOK456 (D694, D816): the page is tabs: Overview, Settings (the keep setting, persistent runners only), About (Setup)
-// and Issues, always last. There is no Activity tab: no job or event is kept for a runner. The tab is in the address (`?tab=`).
+// LOOK455, LOOK456 (D694, D816): the page is tabs: Overview, Settings (the keep setting, persistent runners only)
+// and Issues, always last. CRSP935: Overview holds the Setup facts too (no About tab). There is no Activity tab: no job or event is kept for a runner. The tab is in the address (`?tab=`).
 import {
   ActionBar,
   Button,
@@ -31,7 +31,7 @@ import {
   useProblemCount,
 } from '../../../doctor/ElementProblems';
 import type { Finding } from '../../../doctor/fixClient';
-import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
+import { OS_WORD, kindWord } from '../../../runners/kinds';
 import { LARGEST_JOB, SIZE_WORD, type SizeName } from '../../../runnermodel/words';
 import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
 import { isolationText, runnerStatus } from '../../../runners/Runners';
@@ -107,18 +107,20 @@ function RunnerBodyView({
   const persistent = r.kind === 'persistent';
   // LOOK456 (D816): a tab with nothing to show is left out (no controls on an ephemeral runner); the order of the rest stays and
   // Issues is always last.
-  const tabIds: readonly ('overview' | 'settings' | 'about' | 'issues')[] = [
+  // CRSP935: Overview and About are one screen (the facts once); an old `?tab=about` address falls back to it.
+  const tabIds: readonly ('overview' | 'settings' | 'issues')[] = [
     'overview',
     ...(persistent ? (['settings'] as const) : []),
-    'about',
     'issues',
   ];
   const tab =
     tabIds.find((t) => t === query.get('tab')) ??
     (hash.startsWith('#problem-') ? 'issues' : 'overview');
+  // CRSP935: the facts once. System is in the labels, so it is not a row; Runs as is a row only for an Ephemeral VM.
   const facts: FactItem[] = [
-    { name: 'System', value: SYSTEM(r) },
-    { name: 'Runs as', value: KIND_NAMES[r.kind] },
+    { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
+    // CRSP928 (D296) with CRSP935: the labels say ephemeral but not "a virtual machine", so that one kind word keeps its row.
+    ...(kindWord(r) === 'Ephemeral VM' ? [{ name: 'Runs as', value: kindWord(r) }] : []),
     ...(r.size_class
       ? [
           {
@@ -127,9 +129,6 @@ function RunnerBodyView({
           },
         ]
       : []),
-    { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
-  ];
-  const setup: FactItem[] = [
     { name: 'Labels (runs-on)', value: r.labels.join(', ') },
     { name: 'Isolation', value: isolationText(r) },
     { name: 'Backend', value: r.backend },
@@ -149,10 +148,7 @@ function RunnerBodyView({
   ];
   return (
     <>
-      <PageHeader
-        title={r.name}
-        lead={`${SYSTEM(r)}, ${KIND_NAMES[r.kind].toLowerCase()}.`}
-      />
+      <PageHeader title={r.name} lead={`${SYSTEM(r)}, ${kindWord(r).toLowerCase()}.`} />
       <Tabs
         label={W.sections}
         tabs={tabIds.map((t) =>
@@ -196,11 +192,6 @@ function RunnerBodyView({
           {gate}
           {actions}
         </>
-      ) : null}
-      {tab === 'about' ? (
-        <Pane title="Setup">
-          <FactGrid dense items={setup} />
-        </Pane>
       ) : null}
       {tab === 'settings' && persistent ? (
         <>

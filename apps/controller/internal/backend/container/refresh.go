@@ -138,6 +138,11 @@ func (b *Backend) poolArgs(ctx context.Context, owner, repo, pool string, uid in
 	if err := b.pin(&nu); err != nil {
 		return nil, err
 	}
+	// The runner home is a volume (CRSP922): it is there before the container is made, and it
+	// stays through a swap.
+	if err := b.prepareHome(ctx, pool, uid, tag); err != nil {
+		return nil, err
+	}
 	return RunArgs(nu)
 }
 

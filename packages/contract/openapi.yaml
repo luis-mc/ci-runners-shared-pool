@@ -1822,6 +1822,183 @@ paths:
                 $ref: '#/components/schemas/MachineList'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/aws/connection:
+    get:
+      operationId: getAwsConnection
+      x-cli: none
+      x-cli-reason: 'Later: the AWS wizard is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Whether AWS is connected
+      description: >-
+        aws-overflow R5.30 and decision 0010 (CRSP880). The state of the one
+        AWS connection the per-job overflow and the cloud machine share. Never
+        carries a credential, a key or an account id. 501 until the backend
+        task builds it.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The connection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsConnection'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: connectAws
+      x-cli: none
+      x-cli-reason: 'Later: the AWS wizard is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Connect AWS
+      description: >-
+        aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or
+        completes the one AWS connection (IAM Roles Anywhere, no stored AWS
+        secret). Without `connection_string` it starts the connection; with it
+        the pasted value from the stack's Outputs completes it. 409 when AWS
+        is connected already. 501 until the backend task builds it.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AwsConnectRequest'
+      responses:
+        '202':
+          description: The connection, in the state it reached.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsConnection'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: disconnectAws
+      x-cli: none
+      x-cli-reason: 'Later: the AWS wizard is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Disconnect AWS
+      description: >-
+        aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on
+        this controller. 404 when AWS is not connected. 501 until the backend
+        task builds it.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      responses:
+        '200':
+          description: Disconnected; the connection is back to `not_connected`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsConnection'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/aws/machines:
+    get:
+      operationId: listCloudMachines
+      x-cli: none
+      x-cli-reason: 'Later: the cloud machine page is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: List the AWS machines
+      description: >-
+        decision 0010 (CRSP883). The AWS machines of this controller, the newest
+        first, with what they cost this month at the estimated hourly prices.
+        Empty while AWS is not connected.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      responses:
+        '200':
+          description: The machines and the month's cost.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsCloudMachines'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: launchCloudMachine
+      x-cli: none
+      x-cli-reason: 'Later: the cloud machine page is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Add an AWS machine
+      description: >-
+        decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts
+        its instance; it joins the pool by the join file in its user data.
+        409 when AWS is not connected, the most machines at once is reached, or
+        one more hour would pass the monthly limit. 400 when the size is not one
+        the owner allowed in the wizard or does not fit the system.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AwsLaunchRequest'
+      responses:
+        '202':
+          description: Starting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsCloudMachine'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/start:
+    post:
+      operationId: startCloudMachine
+      x-cli: none
+      x-cli-reason: 'Later: the cloud machine page is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Start a cloud machine
+      description: >-
+        decision 0010 (CRSP880). Starts a new instance for a machine of kind
+        `cloud` that is not running, so it joins the pool. The id is the id of
+        an AWS machine (GET /api/v1/aws/machines). 404 for an unknown id. 409
+        when the machine is running already, AWS is not connected, the most
+        machines at once is reached, or one more hour would pass the monthly
+        limit.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '202':
+          description: Starting.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsCloudMachine'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/terminate:
+    post:
+      operationId: terminateCloudMachine
+      x-cli: none
+      x-cli-reason: 'Later: the cloud machine page is drawn by the console first; the CLI follows in its own task (CRSP880 series).'
+      tags: [machines]
+      summary: Terminate a cloud machine
+      description: >-
+        decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind
+        `cloud`; an instance is never kept stopped, so this is the only way to
+        end one by hand and there is no stop route. Nothing on its root disk is
+        kept. 404 for an unknown id. 409 when the instance has ended already or
+        a job is running on the machine.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '202':
+          description: Terminating.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AwsCloudMachine'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/this-pc:
     get:
       operationId: getThisPc
@@ -2598,6 +2775,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UpdateRunnerAppResult'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/git/update:
+    post:
+      operationId: updateMachineGit
+      x-cli: none
+      x-cli-reason: 'The console starts it from the Components tab.'
+      tags: [machines]
+      summary: Update Git on a machine with its package manager
+      description: >-
+        CRSP937 (machines R5.11). Asks the agent to update Git with the machine's package manager
+        (apt, dnf, winget). The machine must be drained, like any host command. A failure answers
+        200 with `ok` false and the real reason, and writes one Activity event
+        (`machine.component_update_failed`); only an unknown machine answers 404.
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      responses:
+        '200':
+          description: The result, done or failed with its reason.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateGitResult'
         default:
           $ref: '#/components/responses/Error'
   /api/v1/machines/{machineId}/redetect:
@@ -13776,6 +13978,8 @@ components:
           last_seen_at,
         ]
       properties:
+        kind:
+          $ref: '#/components/schemas/MachineKind'
         join_state:
           $ref: '#/components/schemas/MachineJoinState'
           description: >-
@@ -13930,6 +14134,68 @@ components:
         logon_right:
           type: boolean
           description: True when the account holds the right to log on as a service now, so the reason is something else.
+    MachineKind:
+      type: string
+      description: >-
+        decision 0010 (CRSP880). `self_hosted` is a machine of the owner that
+        joined with the agent; `cloud` is an AWS instance crsp starts and
+        ends. A machine with no kind is `self_hosted`.
+      enum: [self_hosted, cloud]
+    AwsConnectionState:
+      type: string
+      description: aws-overflow section 4.1. `connecting` waits for the stack's connection string.
+      enum: [not_connected, connecting, connected, expiring, failed]
+    AwsConnection:
+      type: object
+      description: The one AWS connection (CRSP880). Carries no credential, key or account id.
+      required: [state]
+      properties:
+        state:
+          $ref: '#/components/schemas/AwsConnectionState'
+        region:
+          type: string
+          description: The AWS region of the connection, for example `eu-west-1`. Absent while `not_connected`.
+        checked_at:
+          type: string
+          format: date-time
+          description: When the last check of the connection ran.
+        reason:
+          type: string
+          description: Why the state is `failed`, in plain words.
+        limits:
+          $ref: '#/components/schemas/AwsLimits'
+        checks:
+          type: array
+          description: The 7 checks of Test connection (aws-overflow R5.30), in order, as of the last run.
+          items:
+            $ref: '#/components/schemas/AwsCheck'
+        stack:
+          $ref: '#/components/schemas/AwsStackFile'
+        account_last4:
+          type: string
+          description: The last 4 characters of the account, never the whole account (UX-18).
+        store:
+          type: string
+          description: Which store holds the keys on this computer, in words (aws-overflow R5.22).
+      example:
+        state: connected
+        region: eu-west-1
+        checked_at: '2027-01-01T10:00:00Z'
+    AwsConnectRequest:
+      type: object
+      required: [region]
+      properties:
+        region:
+          type: string
+          description: The AWS region to connect, for example `eu-west-1`.
+        connection_string:
+          type: string
+          description: The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes.
+        limits:
+          $ref: '#/components/schemas/AwsLimits'
+        recheck:
+          type: boolean
+          description: With no `connection_string`, true runs the 7 checks again on a connected or failed connection (Check again, Test again).
     MachineList:
       type: object
       required: [items]
@@ -14785,6 +15051,9 @@ components:
           description: The controller has an address to download it from.
         sha256:
           type: string
+        open_url:
+          type: string
+          description: The AWS CloudFormation page where the owner uploads the file, in the connection's region. The controller builds it; the console holds no AWS address.
         stored_bytes:
           type: integer
           format: int64
@@ -20787,6 +21056,7 @@ components:
         thermal: { $ref: '#/components/schemas/HealthThermal' }
         load: { $ref: '#/components/schemas/HealthLoad' }
         pool_use: { $ref: '#/components/schemas/HealthPoolUse' }
+        vm_start: { $ref: '#/components/schemas/HealthVmStart' }
     HealthBoot:
       type: object
       properties:
@@ -20921,6 +21191,22 @@ components:
           }
         latest_version: { type: string, nullable: true }
         update_available: { type: boolean }
+        from_distribution:
+          type: boolean
+          description: >-
+            CRSP937. True for Git on a machine whose package manager owns it (Debian, Ubuntu, Fedora).
+            `latest_version` is then the newest version that package manager offers, and
+            `update_available` is decided from it, not from upstream.
+    UpdateGitResult:
+      type: object
+      description: >-
+        CRSP937. What an update of Git did. `ok` false carries the real `reason` the machine or the
+        controller gave; the same text is in the machine's Activity.
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+        version: { type: string, description: 'The Git version after the update.' }
+        reason: { type: string }
     HealthUpdates:
       type: object
       properties:
@@ -20971,6 +21257,63 @@ components:
         max_temp_celsius: { type: number }
         throttled: { type: boolean }
         throttle_detail: { type: string }
+    HealthVmStart:
+      type: object
+      required: [known, count, median_ms, target_ms, stages, recent]
+      description: >-
+        CRSP928 (runners R5.161, CRSP901). How long the Windows VM jobs of this machine took to start: the median of the
+        total and of each of the five stages over the latest starts (at most 50), and the latest 10 starts one by one. It is
+        present only on a machine whose agent has the Windows VM backend. `known` is false until the first start; the
+        median is shown to a person only from 10 starts (runners R6.5).
+      properties:
+        known: { type: boolean }
+        count: { type: integer, description: 'How many starts the medians read.' }
+        median_ms: { type: integer, format: int64 }
+        target_ms:
+          {
+            type: integer,
+            format: int64,
+            description: 'The aim for the median total (90 s).',
+          }
+        slowest:
+          {
+            type: string,
+            description: 'The stage with the largest median: disk, create, fence, boot or guest. Empty with no starts.',
+          }
+        stages:
+          type: array
+          description: The median of each stage, in start order.
+          items: { $ref: '#/components/schemas/HealthVmStartStage' }
+        recent:
+          type: array
+          description: The latest starts, newest first.
+          items: { $ref: '#/components/schemas/HealthVmStartOne' }
+    HealthVmStartStage:
+      type: object
+      required: [name, ms]
+      properties:
+        name: { type: string, enum: [disk, create, fence, boot, guest] }
+        ms: { type: integer, format: int64 }
+    HealthVmStartOne:
+      type: object
+      required: [job, total_ms, stages]
+      properties:
+        job: { type: string, description: 'The runner the VM was made for.' }
+        repository:
+          {
+            type: string,
+            description: 'The repository the job was for; absent when the start did not know it.',
+          }
+        at:
+          {
+            type: string,
+            format: date-time,
+            description: 'When the start was made; absent when unknown.',
+          }
+        total_ms: { type: integer, format: int64 }
+        stages:
+          type: array
+          items: { $ref: '#/components/schemas/HealthVmStartStage' }
     HealthPoolUse:
       type: object
       description: >-
@@ -22302,3 +22645,132 @@ components:
           description: The count and size wanted, by line id.
           additionalProperties:
             $ref: '#/components/schemas/RunnerProposalCount'
+    AwsLimits:
+      type: object
+      description: The owner's limits of the AWS connection (aws-overflow 4.2, step 1).
+      properties:
+        max_runners:
+          type: integer
+          minimum: 1
+          description: Most instances at once. Default 2.
+        max_minutes:
+          type: integer
+          minimum: 1
+          maximum: 360
+          description: Longest job in minutes. Default 60.
+        monthly_usd:
+          type: number
+          format: double
+          description: Monthly limit in USD; crsp stops starting instances at this amount. Default 20.
+        idle_hours:
+          type: integer
+          minimum: 1
+          description: A cloud machine with no job for this many hours is terminated (decision 0010 Q-C). Default 8.
+        instance_types:
+          type: array
+          maxItems: 6
+          items:
+            type: string
+    AwsCheck:
+      type: object
+      required: [id, label, state]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        state:
+          type: string
+          enum: [ok, failed, skipped]
+        detail:
+          type: string
+          description: The AWS answer in plain words when the check failed.
+    AwsCloudMachine:
+      type: object
+      description: >-
+        decision 0010 (CRSP883). One AWS machine of the owner. The record stays
+        after its instance ends, so the page keeps the history and the cost.
+        Holds no credential, key or account id.
+      required: [id, name, kind, region, type, arch, system, state, hourly_usd]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        kind:
+          $ref: '#/components/schemas/MachineKind'
+        region:
+          type: string
+        type:
+          type: string
+          description: The instance type, for example `c7a.xlarge`.
+        arch:
+          type: string
+          enum: [x64, arm64]
+        system:
+          type: string
+          enum: [linux-x64, linux-arm64]
+        instance:
+          type: string
+          description: The AWS instance id while an instance exists; empty after it ended.
+        state:
+          type: string
+          enum: [starting, running, terminating, ended]
+        hourly_usd:
+          type: number
+          format: double
+          description: The estimated on-demand price per hour, Linux, in USD.
+        launched_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+        ended_by:
+          type: string
+          description: Why the instance ended; owner, idle, limit, lost, sweep or disconnect.
+          enum: [owner, idle, limit, lost, sweep, disconnect]
+    AwsCloudMachines:
+      type: object
+      required: [items, spent_usd, monthly_usd]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AwsCloudMachine'
+        spent_usd:
+          type: number
+          format: double
+          description: What the machines cost this month, per second at the estimated hourly prices.
+        monthly_usd:
+          type: number
+          format: double
+          description: The monthly limit the owner set. Zero while AWS is not connected.
+    AwsLaunchRequest:
+      type: object
+      required: [type, system]
+      properties:
+        name:
+          type: string
+          description: The machine's name. Empty gives a name made from the id.
+        type:
+          type: string
+          description: An instance type the owner allowed in the wizard.
+        system:
+          type: string
+          enum: [linux-x64, linux-arm64]
+    AwsStackFile:
+      type: object
+      description: The filled CloudFormation file the owner uploads in AWS (aws-overflow R5.14). Holds no secret.
+      required: [name, body, sha256]
+      properties:
+        name:
+          type: string
+          description: crsp-aws-<controller-id>.yaml
+        body:
+          type: string
+        sha256:
+          type: string
+        open_url:
+          type: string
+          description: The AWS CloudFormation page where the owner uploads the file, in the connection region. The controller builds it; the console holds no AWS address.

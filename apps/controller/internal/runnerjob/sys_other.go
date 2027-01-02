@@ -16,3 +16,6 @@ func (*OSSys) InJobs(uint32, string) (bool, bool, error) { return false, false, 
 
 // Assign implements Sys.
 func (*OSSys) Assign(string, uint32) error { return nil }
+
+// ForeignLimit implements Sys.
+func (*OSSys) ForeignLimit(uint32) (Limit, error) { return Limit{Known: true}, nil }

@@ -12,7 +12,7 @@ code:
   - apps/controller/internal/providers/aws/**
   - apps/controller/internal/secrets/**
 design_system: [CORE-1, CORE-2, CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, UX-4, UX-5, UX-6, UX-8, UX-9, UX-13, UX-18, UX-20, UX-21, UX-22, UX-26, UX-27, UX-29, UX-30, UX-38, UX-42, UX-51, UX-52, UX-54, UX-58, UX-61, UX-62, UX-71]
-last_verified: 2026-12-30
+last_verified: 2027-01-01
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -21,6 +21,8 @@ generator: luismc-docs 2.6.1
 The top half (sections 1 to 4) is for every reader. The bottom half (5 to 12) is for engineers.
 
 **PROPOSED (CRSP361, RELEASE-73). NOT YET IMPLEMENTED.** This is a spec for the owner to review. No code is written. Every requirement below is planned. The owner approves it before any code. Source: the CRSP361 accounts study (owner notes on the CRSP383 work branch) and owner decision D48 (2026-11-27: "AWS EC2 overflow runners: yes, crsp starts them") and D47 (the overflow cap applies to both the minutes and the money).
+
+**BUILT SO FAR (CRSP881): the connection backend.** `apps/controller/internal/aws` holds the short-lived credential cache (R5.10), the controller's own CA and leaf (R5.11), the connection string (R5.13), the stack file (R5.14), the 7 checks (R5.30), the tags, the sweep (R5.53), the disconnect (R5.70) and the store of the keys in the OS secret store (R5.20). Every AWS call goes behind the interfaces `CredentialSource`, `STS` and `EC2`; all tests use a fake, and no test reaches AWS. The real adapter (SigV4 over the Query API, and the Roles Anywhere signer) is not yet checked against a real account: that is CRSP886. The routes `getAwsConnection`, `connectAws` and `disconnectAws` answer from it; **CRSP882:** the AWS tab (Setup > Pool configuration > AWS) has the Connect AWS wizard (Limits, Review, Connecting, Done; `AwsConnect.tsx`) and the connected view with Check again and Disconnect AWS; the AWS switch turns on only when connected. **CRSP883:** the cloud machine backend (`fleet.go`): `GET` and `POST /api/v1/aws/machines` (`listCloudMachines`, `launchCloudMachine`) make and list AWS machines, `POST /api/v1/machines/{id}/start` and `/terminate` start a new instance for an ended machine and end one (the id is an AWS machine's id; the answer is `AwsCloudMachine`). A launch finds the newest Amazon Linux image of the architecture, puts the host name line and the Linux join file (one 15-minute join code) in the user data, and tags the instance (R5.52); it is refused for a size the owner did not allow, a system that is not Linux, a third machine when the most machines at once is 2, and one more hour that would pass the monthly limit. The cost of a month is each run's seconds at the estimated hourly price (a table in code, Linux on-demand, shown as an estimate); a machine with no job for the idle hours is ended, and at the limit every machine is ended even with a job (`Tick`, every 5 minutes, with the sweep). Terminate is refused while a job runs. The doctor gets `cloud.connection`, `cloud.cost` and `cloud.joined`, and none of them gives a row while AWS is not connected. **CRSP884:** the console side: the AWS row of Add a machine turns on while AWS is connected and opens *Add an AWS machine* (System, Size, Review, Done), the AWS tab lists the machines, and each has a page with Terminate and Start a new machine (no Stop); the words are in design-system `content`, *AWS machine words, CRSP884*. **CRSP885, LOOK479:** the Help topic *AWS machines: pay per job, or persistent* has both ways and describes what the console does today. The per-job launch is a later task; the records live in the secret store with the connection, and a Disconnect ends the instances and deletes them.
 
 **Facts marked (verify) were not re-read from the AWS page for this spec.** `docs.aws.amazon.com` was not reachable from the session that wrote it; the facts were taken from the study (which read the pages on 2026-11-28) or from AWS's search snippets. Each must be checked against the live AWS page before the build task starts (section 8, Q11).
 
@@ -334,18 +336,18 @@ All planned; each test is named before code and runs on Windows, Linux and macOS
 
 | Requirement | Proof (planned) |
 |---|---|
-| R5.10, R5.11 | planned: apps/controller/internal/providers/aws/rolesanywhere_test.go: the signature matches AWS's published test vectors; leaf and CA fields; no key leaves the store |
-| R5.13, R5.14 | planned: stackfile_test.go: values filled, under 51,200 bytes, no secret (scan), refused strings |
+| R5.10, R5.11 | apps/controller/internal/aws/awshttp_test.go (the signature verifies with the leaf's public key; no private key is sent), aws_test.go (leaf and CA; the cache refreshes 5 minutes before expiry). Published AWS test vectors and a real account: CRSP886 |
+| R5.13, R5.14 | apps/controller/internal/aws/aws_test.go: values filled, under 51,200 bytes, no private key, another controller's or CA's string refused |
 | R5.20 to R5.23 | planned: apps/controller/internal/secrets/*_test.go per system; Linux fallback order with a fake `systemd-creds` and a missing D-Bus |
-| R5.30 | planned: checks_test.go against an AWS fake for each answer, plus one manual run on a real account recorded in the build report |
+| R5.30 | apps/controller/internal/aws/aws_test.go against the fake for each answer; the manual run on a real account is CRSP886 |
 | R5.40 | planned: policy_test.go: the policy evaluated with IAM's policy simulator API in a real account (manual, recorded), and a static check that no `*` action is granted |
-| R5.50 to R5.53 | planned: apps/controller/internal/overflow/caps_test.go, sweep_test.go with a fake clock |
+| R5.50 to R5.53 | sweep: apps/controller/internal/aws/aws_test.go (TestSweepEndsUnknownAndPastTimeOnly); caps: planned |
 | R6.1 | the secret scan and a log-scrape test over a full fake connect and launch |
 | Screens | planned: e2e/tests/web-console/aws-overflow.spec.ts renders the ten wizard states (UX-30) and the AWS page at 360, 393 and 1300 px |
 
 ## 11. Not built yet
 
-Everything in this spec. Later targets (GCP Workload Identity Federation, Azure app registration with a certificate, Hetzner and DigitalOcean tokens) use the same target interface and screens (study 4) and get their own specs.
+Everything in this spec except the connection backend of CRSP881 (see the top of this page): the wizard, the per-job launch, the caps, the repository fallback answer, the CLI and the GitHub runner scope choice. Later targets (GCP Workload Identity Federation, Azure app registration with a certificate, Hetzner and DigitalOcean tokens) use the same target interface and screens (study 4) and get their own specs.
 
 ## 12. Build order
 
@@ -374,6 +376,7 @@ A persistent AWS machine is an EC2 instance that crsp starts in the owner's conn
 - **OPEN QUESTION (recommended: expire after 30 days without use).** The lifecycle expiry of cache objects.
 - **OPEN QUESTION (recommended: 20 GB, oldest dropped first).** The size cap of the cache.
 - **OPEN QUESTION (recommended default stands).** Order: connection, then machine, then one smoke test on an AWS test account that the owner supplies.
+- **Contract (CRSP880, built: routes only).** The controller contract has `GET`, `POST` and `DELETE /api/v1/aws/connection` (`getAwsConnection`, `connectAws`, `disconnectAws`; states `not_connected`, `connecting`, `connected`, `expiring`, `failed`; no credential, key or account id in any answer), the machine field `kind` (`self_hosted` or `cloud`; absent means `self_hosted`), and `POST /api/v1/machines/{machineId}/start` and `.../terminate` (`startCloudMachine`, `terminateCloudMachine`). There is no stop route (No Stop, above). Every handler answers 501 `not_implemented` until the backend (CRSP881) and the cloud machine (CRSP883) replace it; the Go and TypeScript clients are generated from it.
 - **Console.** The AWS row of Add a machine opens only when an AWS connection exists; the machine page shows the instance, its hourly cost and Terminate.
 
 Until it exists the Help topic says crsp cannot start AWS machines yet, and the machines spec (non-goals) points to the record.

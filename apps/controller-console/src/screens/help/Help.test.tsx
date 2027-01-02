@@ -28,6 +28,7 @@ const routePaths = (): string[] => [
   '/pool/configuration',
   '/pool/configuration/sizes',
   '/pool/configuration/where',
+  '/pool/configuration/aws',
   '/pool/runners',
   '/pool/machines/add',
   '/pool/repositories',
@@ -179,23 +180,28 @@ describe('Help (CRSP740)', () => {
     expect(bad).toEqual([]);
   });
 
-  it('has the AWS article, worded for what exists today (CRSP878)', () => {
+  it('has the AWS article with both ways, worded for what the console does (CRSP885, LOOK479)', () => {
     expect(HELP_TOPIC_IDS).toContain('aws-two-ways');
     const topic = TOPICS['aws-two-ways'];
-    expect(topic.title).toBe('AWS machines');
-    expect(topic.intro).toBe(
-      'AWS is a place where jobs can run when your machines are full. crsp cannot start AWS machines yet.',
-    );
+    expect(topic.title).toBe('AWS machines: pay per job, or persistent');
+    expect(topic.intro).toBe('Two ways to use AWS. Both run in your own AWS account.');
     expect(topic.keywords).toContain('persistent aws machine');
     const headings = topic.blocks.flatMap((x) => (x.k === 'h' ? [x.text] : []));
     expect(headings).toEqual([
-      'How it will work',
-      'Persistent AWS machine (not available yet)',
+      'AWS as a place: pay per job',
+      'Persistent AWS machine: always on',
     ]);
     const buttons = topic.blocks.flatMap((x) =>
       x.k === 'go' ? x.links.map((l) => l.label) : [],
     );
-    expect(buttons).toEqual(['Open Where jobs run', 'Add a machine']);
+    expect(buttons).toEqual(['Open Where jobs run', 'Add a machine', 'Open the AWS tab']);
+    // Nothing in the article says a thing is "not available yet", and nothing promises a Stop or a machine per job that crsp
+    // does not start.
+    const text = JSON.stringify(topic.blocks);
+    expect(text).not.toMatch(/not available yet|cannot start AWS machines yet/);
+    expect(text).toMatch(/There is no Stop/);
+    expect(text).toMatch(/does not start a machine for a waiting job yet/);
+    expect(text).not.toMatch(/until you stop it/);
   });
 
   it('names the guide of a Doctor problem', () => {

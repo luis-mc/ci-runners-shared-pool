@@ -104,7 +104,8 @@ export function runFacts(run: RunView, ctx: 'page' | 'row'): Fact[] {
             name: 'Earlier attempt',
             value: (
               <TextLink to={runPath(d.id, undefined, d.previousAttempt)}>
-                attempt {d.previousAttempt} of #{d.number}
+                attempt {d.previousAttempt}
+                {d.number ? ` of #${d.number}` : ''}
               </TextLink>
             ),
           },

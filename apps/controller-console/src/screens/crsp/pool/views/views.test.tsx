@@ -30,6 +30,64 @@ const api = () =>
     ],
   });
 
+describe('Pool Timeline reads (CRSP934)', () => {
+  // The timeline used to read the jobs of every run by its own id (12 reads, again on every event). It reads the job
+  // lists once whatever the number of runs.
+  it('reads the jobs of ten live runs in a fixed number of reads, none by run id', async () => {
+    const ids = Array.from({ length: 10 }, (_, i) => 200 + i);
+    const many = jobsApi({
+      runs: ids.map((id) =>
+        runSummary({
+          id,
+          state: 'running',
+          result: undefined,
+          completed_at: undefined,
+          jobs_total: 1,
+          jobs_done: 0,
+        }),
+      ),
+      jobs: ids.map((id) =>
+        job({
+          id: id * 10,
+          run_id: id,
+          job_name: 'test',
+          state: 'running',
+          result: undefined,
+        }),
+      ),
+    });
+    renderPage(many, <TimelinePage />, '/pool/timeline');
+    await screen.findByRole('heading', { level: 1 });
+    await waitFor(() => expect(screen.queryByText('Loading the jobs')).toBeNull());
+    const reads = many.calls.filter(
+      (c) => c.method === 'GET' && c.path === '/api/v1/jobs',
+    );
+    expect(reads.filter((c) => c.query.has('run_id')).length).toBe(0);
+    expect(reads.length).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('Pool History run titles (CRSP934)', () => {
+  // A run whose number the controller does not know used to read "Artifact prune #undefined".
+  it('names a run without a number by its workflow, never #undefined', async () => {
+    const unnumbered = jobsApi({
+      runs: [
+        runSummary({
+          id: 91,
+          run_number: 0,
+          workflow_name: 'Artifact prune',
+          title: 'Artifact prune',
+        }),
+      ],
+      jobs: [],
+    });
+    renderPage(unnumbered, <HistoryPage />, '/pool/history');
+    await screen.findByRole('heading', { level: 1 });
+    await waitFor(() => expect(document.body.textContent).toContain('Artifact prune'));
+    expect(document.body.textContent).not.toContain('undefined');
+  });
+});
+
 describe('Pool pages (LOOK347)', () => {
   it('Timeline shows Runs by default, with the switch pressed on Runs', async () => {
     renderPage(api(), <TimelinePage />, '/pool/timeline');

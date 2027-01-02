@@ -267,7 +267,64 @@ export async function openRoute(
     textSize: opts.look?.textSize ?? 100,
     graphs: 'blocks',
   });
+  // The AWS machine page (CRSP884) reads the fleet: one running machine, id 1 as the sample route asks; none when empty.
+  mock.on('GET', '/api/v1/aws/machines', {
+    items:
+      state === 'empty'
+        ? []
+        : [
+            {
+              id: '1',
+              name: 'aws-linux-1',
+              kind: 'cloud',
+              region: 'eu-west-1',
+              type: 'c7a.large',
+              arch: 'x64',
+              system: 'linux-x64',
+              state: 'running',
+              hourly_usd: 0.1027,
+              instance: 'i-0123456789abcdef0',
+              launched_at: '2027-01-01T09:00:00Z',
+            },
+          ],
+    spent_usd: 0.41,
+    monthly_usd: 20,
+  });
   if (state === 'stress') stressData(mock);
+  // CRSP934: the Repositories page reads the activity of its repositories. The route is registered after the
+  // repository-by-id routes, which would take its path for an id.
+  const activity = (items: unknown[]) => ({
+    items,
+    window_hours: 24,
+    total: items.length,
+    truncated: false,
+    generated_at: '2026-11-14T10:00:00Z',
+  });
+  mock.on(
+    'GET',
+    '/api/v1/repositories/activity',
+    activity([
+      {
+        repository_id: 7,
+        repository: 'octo/app',
+        state: 'active',
+        runs_active: 1,
+        runs_waiting: 0,
+        jobs_running: 1,
+        jobs_waiting: 2,
+        jobs_finished: 4,
+        jobs_failed: 1,
+        last_runs: [
+          {
+            run_id: 5,
+            attempt: 1,
+            result: 'success',
+            created_at: '2026-11-14T09:00:00Z',
+          },
+        ],
+      },
+    ]),
+  );
   if (route.signedOut)
     mock.on('GET', '/api/v1/me', failure(401, 'unauthenticated', 'Sign in.'));
   if (state === 'empty') {
@@ -280,6 +337,7 @@ export async function openRoute(
     );
     mock.on('GET', '/api/v1/jobs/:id', failure(404, 'not_found', 'No such job.'));
     mock.on('GET', '/api/v1/runs/:id', failure(404, 'not_found', 'No such run.'));
+    mock.on('GET', '/api/v1/repositories/activity', activity([]));
   }
   await mock.install(page);
   if (state === 'failed' || state === 'loading')

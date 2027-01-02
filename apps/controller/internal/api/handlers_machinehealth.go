@@ -179,6 +179,7 @@ func healthToAPI(v machinehealth.View) gen.MachineHealth {
 		out.Load = &hl
 	}
 	out.PoolUse = poolUseToAPI(r.GetPoolUse())
+	out.VmStart = vmStartToAPI(r.GetVmStart())
 	return out
 }
 
@@ -186,14 +187,38 @@ func healthToAPI(v machinehealth.View) gen.MachineHealth {
 // offered (CRSP848). A program the agent did not find is left out; an unknown newest version is null and offers no update.
 func componentVersions(vs *agentv1.VersionHealth, v machinehealth.View) *[]gen.ComponentVersion {
 	out := []gen.ComponentVersion{}
-	add := func(name gen.ComponentVersionName, installed, latest string, update bool) {
+	add := func(name gen.ComponentVersionName, installed, latest string, update bool) *gen.ComponentVersion {
 		if installed == "" {
-			return
+			return nil
 		}
 		out = append(out, gen.ComponentVersion{Name: name, InstalledVersion: hptr(installed), LatestVersion: reason(latest), UpdateAvailable: update})
+		return &out[len(out)-1]
 	}
-	add(gen.Git, vs.GetGitVersion(), v.LatestGit, v.GitUpdateAvailable)
+	if c := add(gen.Git, vs.GetGitVersion(), v.LatestGit, v.GitUpdateAvailable); c != nil && v.GitFromDistribution {
+		c.FromDistribution = hptr(true) // CRSP937: the newest is what the package manager offers
+	}
 	add(gen.RunnerApp, vs.GetRunnerAppVersion(), v.LatestRunner, v.RunnerUpdateAvailable)
+	return &out
+}
+
+// vmStartToAPI maps the start times of Windows VM jobs (CRSP928); nil when the agent has no VM backend.
+func vmStartToAPI(v *agentv1.VmStartReport) *gen.HealthVmStart {
+	if v == nil {
+		return nil
+	}
+	stages := func(in []*agentv1.VmStartStage) []gen.HealthVmStartStage {
+		out := []gen.HealthVmStartStage{}
+		for _, s := range in {
+			out = append(out, gen.HealthVmStartStage{Name: gen.HealthVmStartStageName(s.GetName()), Ms: s.GetMs()})
+		}
+		return out
+	}
+	out := gen.HealthVmStart{Known: v.GetKnown(), Count: int(v.GetCount()), MedianMs: v.GetMedianMs(), TargetMs: v.GetTargetMs(),
+		Slowest: reason(v.GetSlowest()), Stages: stages(v.GetStages()), Recent: []gen.HealthVmStartOne{}}
+	for _, o := range v.GetRecent() {
+		out.Recent = append(out.Recent, gen.HealthVmStartOne{Job: o.GetRunnerId(), Repository: reason(o.GetRepository()),
+			At: msTime(o.GetAtUnixMs()), TotalMs: o.GetTotalMs(), Stages: stages(o.GetStages())})
+	}
 	return &out
 }
 

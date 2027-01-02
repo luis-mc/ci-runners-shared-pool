@@ -75,6 +75,15 @@ func (l *link) runHostCommand(ctx context.Context, m *agentv1.RunHostCommand) {
 		l.runDockerCompact(runCtx, id)
 		return
 	}
+	if argv[0] == machines.GitUpdateCommand {
+		v, err := UpdateGit(l.cfg.sys())
+		if err != nil {
+			l.answerHost(id, false, "failed", 1, nil, err)
+			return
+		}
+		l.answerHost(id, true, "done", 0, []byte(v), nil)
+		return
+	}
 	if argv[0] == enginemirror.Command {
 		l.runEngineMirror(id, argv[1:], l.cfg.engineMirrorPaths())
 		return

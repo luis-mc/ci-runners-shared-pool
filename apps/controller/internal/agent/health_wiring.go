@@ -49,7 +49,7 @@ func (c Config) newHealth() *health.Monitor {
 	cfg := health.Config{
 		Env: health.NewEnv(healthBase{sys}), Volumes: vols, GitHubURL: gh, AgentVersion: c.Version,
 		StateFile: filepath.Join(c.DataDir, "health-state.json"), PoolUse: c.PoolUse,
-		RunnerVersion: c.RunnerAppVersion, Git: NewGitProbe(sys, time.Now),
+		RunnerVersion: c.RunnerAppVersion, Git: NewGitProbe(sys, time.Now), GitOffer: NewGitOfferProbe(sys, time.Now),
 		Docker: func() (string, string) {
 			e := DetectEngine(sys)
 			if !e.Usable {
@@ -110,5 +110,8 @@ func (l *link) healthLoop(ctx context.Context) {
 
 func (l *link) reportHealth(ctx context.Context) {
 	rep := l.cfg.Health.Collect(ctx)
+	if l.cfg.VMStarts != nil {
+		rep.VmStart = l.cfg.VMStarts()
+	}
 	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_HealthReport{HealthReport: rep}})
 }

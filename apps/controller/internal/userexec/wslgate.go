@@ -5,8 +5,11 @@ import (
 	"time"
 )
 
-// WaitingText is what the console says while WSL does not answer (CRSP857).
-const WaitingText = "Windows Subsystem for Linux is not answering. crsp is waiting; nothing was restarted."
+// WSLFix is the one plain fix the console shows next to it (OPS147). crsp never does it by itself.
+const WSLFix = "Restart the WSL service."
+
+// WaitingText is what the console says while WSL does not answer (CRSP857, OPS147).
+const WaitingText = "WSL is not answering. " + WSLFix + " crsp waits and restarts nothing by itself."
 
 // Back-off after a wsl.exe that did not answer: BackoffStart, doubled each time, up to BackoffMax.
 var (

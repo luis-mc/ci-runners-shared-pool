@@ -33,6 +33,25 @@ export const SIZE_WORD: Record<SizeName, string> = {
 export const LARGEST_JOB = 'Largest job';
 export const LARGEST_JOB_HELP =
   "The most one job on this runner may use. It reserves nothing: every job shares the machine's one CI budget.";
+/**
+ * CRSP935: the machine's Runners tab says what the size is. The column is Job limit (the size's name); the line above the table
+ * says once what each size lets one job take from the machine's shared CI budget. It reserves nothing per runner.
+ */
+export const JOB_LIMIT = 'Job limit';
+export const SIZE_NAME: Record<SizeName, string> = {
+  small: 'Small',
+  medium: 'Medium',
+  large: 'Large',
+};
+export const jobLimitLine = (sizes: readonly SizeName[]): string => {
+  const one = (size: SizeName) =>
+    `${plural(SIZE_NEED[size].cpus, 'CPU')}, ${SIZE_NEED[size].gb} GB`;
+  const order = (['small', 'medium', 'large'] as const).filter((x) => sizes.includes(x));
+  const share = "of the machine's shared CI budget. Nothing is reserved for a runner.";
+  return order.length === 1
+    ? `One job can use up to ${one(order[0]!)} ${share}`
+    : `One job can use up to ${order.map((x) => `${one(x)} (${SIZE_NAME[x]})`).join(', ')} ${share}`;
+};
 /** The cap as a short phrase: "up to 4 CPUs, 8 GB". */
 export const upTo = (size: SizeName): string => {
   const n = SIZE_NEEDS[size];
@@ -642,6 +661,11 @@ export const COMPONENT_WORDS = {
   updateWaiting: (name: string) =>
     `${name} waits for a job to end. Press Update again when it has.`,
   updateNoReason: 'The machine gave no reason.',
+  /** CRSP937: Git that comes from the machine's distribution is as new as its package manager offers. */
+  gitFromDistribution: (version: string) =>
+    `Git comes from this machine's distribution: ${version} is the newest it offers.`,
+  updateGitDone: (version: string) =>
+    version ? `Git is now ${version}.` : 'Git was updated.',
   /** CRSP839 (D826): every row has its own button; it acts on that component only. */
   colAction: 'Action',
   setUp: 'Set up',
@@ -903,4 +927,64 @@ export const LINUX_WORDS = {
   capHelp:
     'Lower this only to leave room on the machine. Automatic follows the share and the job sizes.',
   sizeCell: 'Each job gets the size it needed before',
+} as const;
+
+/**
+ * LOOK510 (owner 29 Dec; ported by CRSP920): removing runners is one change with one progress. The headline names the runner and its step,
+ * one bar counts the steps of the whole change, a table shows the steps of the runner that goes now, the pane is locked until it ends, and
+ * a failed or stopped removal stays on screen until Close. The step names come from the controller's own plan (`REMOVE_WORDS` of the
+ * runner page). They go in content.md, "Removing runners words, LOOK510".
+ */
+export const REMOVAL_WORDS = {
+  caption: (runner: string) => `Steps to remove ${runner}`,
+  colStep: 'Step',
+  colState: 'State',
+  headline: (
+    n: number,
+    runner: string,
+    k: number,
+    step: number,
+    total: number,
+    what: string,
+  ) =>
+    `Removing ${n} ${n === 1 ? 'runner' : 'runners'}: ${runner}${n > 1 ? ` (${k} of ${n})` : ''}, step ${step} of ${total}: ${what}`,
+  stoppingHeadline: (
+    n: number,
+    runner: string,
+    k: number,
+    step: number,
+    total: number,
+    what: string,
+  ) =>
+    `Stopping after this step: ${runner}${n > 1 ? ` (${k} of ${n})` : ''}, step ${step} of ${total}: ${what}`,
+  progressLabel: (done: number, all: number) => `${done} of ${all} steps done`,
+  removingN: (n: number) => `Removing ${n} ${n === 1 ? 'runner' : 'runners'}`,
+  lockedWhy: (n: number) =>
+    `Removing ${n} ${n === 1 ? 'runner' : 'runners'}: the runners cannot be changed until it ends. Press Stop to end it.`,
+  lockedNote: 'The runners cannot be changed while they are being removed.',
+  stop: 'Stop',
+  stopBusy: 'Stopping',
+  stopping:
+    'The step that runs now finishes first; the runners not started stay untouched.',
+  stepState: {
+    waiting: 'waiting',
+    running: 'now',
+    done: 'done',
+    failed: 'failed',
+    skipped: 'skipped',
+  },
+  stoppedTitle: (done: number, n: number) =>
+    `Stopped. ${done} of ${n} ${n === 1 ? 'runner' : 'runners'} removed.`,
+  stoppedRest: (removed: string, left: string) =>
+    `Removed: ${removed || 'none'}. Left untouched: ${left || 'none'}.`,
+  failedTitle: (runner: string, what: string) =>
+    `${runner} was not removed: ${what} failed.`,
+  noReason: 'The controller gave no reason.',
+  failedRetry: (names: string) =>
+    `Press Try again to continue with ${names}. The steps already done are not repeated.`,
+  tryAgain: 'Try again',
+  doneTitle: (n: number, names: string) =>
+    `${n} ${n === 1 ? 'runner' : 'runners'} removed: ${names}.`,
+  close: 'Close',
+  lost: 'The console could not read the removal. Close this and open Runners again.',
 } as const;

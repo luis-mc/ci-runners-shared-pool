@@ -69,7 +69,7 @@ var otherAreaAuth = map[string]string{
 	"restartService": authAdmin, "getMetricsSettings": authAdmin, "putMetricsSettings": authAdmin, "makeMetricsToken": authAdmin, "getListenAddress": authAdmin, "putListenAddress": authAdmin, "stopRunnerPlan": authAdmin, "stopRunnerRemoval": authAdmin, "getRunnerRemoval": authUser, "updateImageLayers": authAdmin, "wipeCache": authAdmin,
 	"createJoinCode": authAdmin, "createJoinFile": authAdmin, "joinMachineOverSsh": authAdmin, "createRunners": authAdmin, "decideMachineChange": authAdmin, "deleteRunner": authAdmin, "deleteRunnerRegistration": authAdmin, "removeRunnerRegistration": authAdmin, "updateRunnerSettings": authAdmin, "clearRunnerCache": authAdmin, "cleanUpRunnerNow": authAdmin,
 	"drainMachine": authAdmin, "freeStaleSlots": authAdmin, "getInstallCommand": authAdmin, "getJoinCode": authAdmin,
-	"listBackups": authAdmin, "searchLogs": authAdmin, "planRunnerReplacement": authAdmin, "planRunners": authAdmin, "redetectMachine": authAdmin, "recoverMachine": authAdmin, "checkMachinePoolSize": authAdmin, "getMachineRunnerFit": authAdmin, "updateMachineRunnerApp": authAdmin,
+	"listBackups": authAdmin, "searchLogs": authAdmin, "planRunnerReplacement": authAdmin, "planRunners": authAdmin, "redetectMachine": authAdmin, "recoverMachine": authAdmin, "checkMachinePoolSize": authAdmin, "getMachineRunnerFit": authAdmin, "updateMachineRunnerApp": authAdmin, "updateMachineGit": authAdmin,
 	"removeMachine": authAdmin, "resumeMachine": authAdmin, "restartMachineService": authAdmin, "revokeJoinCode": authAdmin, "runBackup": authAdmin,
 	"runBackupDrill": authAdmin, "runDoctor": authAdmin, "cancelDoctorRun": authAdmin, "updateMachine": authAdmin, "updatePoolSettings": authAdmin,
 	"updateQueueSettings": authAdmin, "putEnvSet": authAdmin, "putJobSizeOverride": authAdmin, "putRunnerClasses": authAdmin, "deleteJobSizeOverride": authAdmin, "deleteEnvSet": authAdmin, "getRegistrySettings": authAdmin,
@@ -89,6 +89,9 @@ var otherAreaAuth = map[string]string{
 	"listAnalyticsSuggestions": authUser, "applyAnalyticsSuggestion": authAdmin, "hideAnalyticsSuggestion": authAdmin, "showAnalyticsSuggestion": authAdmin, // CRSP752
 	"listAnalyticsRunElsewhere": authUser, "getAnalyticsFailureCauses": authUser,
 	"listDependencyStore": authUser, "fetchDependency": authAdmin, "importDependency": authAdmin,
+
+	// AWS machine series contract (CRSP880): the backend tasks keep these rules.
+	"getAwsConnection": authUser, "connectAws": authAdmin, "disconnectAws": authAdmin, "listCloudMachines": authUser, "launchCloudMachine": authAdmin, "startCloudMachine": authAdmin, "terminateCloudMachine": authAdmin,
 
 	// Part 4 port contract (CRSP602): the stubs' roles; the backend tasks keep them.
 	"startDoctorFix": authAdmin, "getDoctorFix": authUser, "removeDoctorLeftovers": authAdmin, "pauseRunner": authAdmin, "resumeRunner": authAdmin, "drainRunner": authAdmin,

@@ -12,6 +12,8 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/mgr"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnerjob"
 )
 
 // The cpu rate control flags of JOBOBJECT_CPU_RATE_CONTROL_INFORMATION.
@@ -42,6 +44,11 @@ func NewJob(pct int) (*Job, error) {
 		return nil, fmt.Errorf("creating the job object: %w", err)
 	}
 	j := &Job{h: h, assigned: map[uint32]bool{}}
+	// Not silent: a child must stay under the cap. A child that asks to leave may (OPS149).
+	if err := runnerjob.AllowBreakaway(h, false); err != nil {
+		_ = j.Close()
+		return nil, err
+	}
 	if err := j.SetCap(pct); err != nil {
 		_ = j.Close()
 		return nil, err

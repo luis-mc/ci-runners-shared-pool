@@ -424,10 +424,10 @@ func (d *demandRunner) Stop() {
 // startDemand runs the poller, the demand loop and the quiet-demand watchdog
 // until the returned stop is called. The watchdog's state is what the doctor
 // check `demand.quiet` reads.
-func startDemand(ctx context.Context, logger *slog.Logger, gh *github.REST, env demandEnv, svc *runners.Service, pool *poolname.Name, quiet time.Duration, scaleSet bool, onQueued func(string, int64), onJob func(github.Job), classes func() runners.ClassSizes, audit runners.Auditor) (stop func(), wd *demand.Watchdog, dr *demandRunner) {
+func startDemand(ctx context.Context, logger *slog.Logger, gh *github.REST, env demandEnv, svc *runners.Service, pool *poolname.Name, quiet time.Duration, scaleSet bool, onQueued func(string, int64), onJob func(github.Job), classes func() runners.ClassSizes, audit runners.Auditor, vm demand.WindowsVMRoute) (stop func(), wd *demand.Watchdog, dr *demandRunner) {
 	ctx, cancel := context.WithCancel(ctx)
 	dr = &demandRunner{logger: logger, gh: gh, env: env, pool: pool, ctx: ctx, scaleSet: scaleSet, onQueued: onQueued, onJob: onJob,
-		loop: &demand.Loop{Env: env, Runners: svc, PoolName: pool.Get(), Pools: pool.Accepted, Classes: classes, Audit: audit, Logger: logger, ReadJob: gh.GetJob, Need: newNeedResolver(gh, env).NeedOf}}
+		loop: &demand.Loop{Env: env, Runners: svc, PoolName: pool.Get(), Pools: pool.Accepted, Classes: classes, Audit: audit, Logger: logger, ReadJob: gh.GetJob, Need: newNeedResolver(gh, env).NeedOf, WindowsVM: vm}}
 	dr.mu.Lock()
 	dr.start()
 	dr.mu.Unlock()

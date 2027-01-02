@@ -340,6 +340,8 @@ var checkNames = map[string]string{
 	"machine.docker.compact":   "Docker disk is compact",
 	"machine.engine":           "Container engine is running",
 	"machine.floor.disk":       "Disk stays above its floor",
+	"machine.git.mirror":       "Runner git uses the mirror",
+	"machine.git.timing":       "Git is quick as the runner account",
 	"machine.guard.disk":       "Disk guard is on",
 	"machine.load.budget":      "Load within budget",
 	"machine.load.fresh":       "Load figures are fresh",

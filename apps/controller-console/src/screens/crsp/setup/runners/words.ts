@@ -36,7 +36,7 @@ export const RUNNER_WORDS = {
   issuesEmpty: 'No runner has a setup issue.',
   /** LOOK455, LOOK456 (D694, D816): the tabs of the runner page, Issues last. */
   sections: 'Runner sections',
-  tab: { overview: 'Overview', settings: 'Settings', about: 'About' },
+  tab: { overview: 'Overview', settings: 'Settings' },
   issuesPane: 'Runner issues',
   issuesNone: 'This runner has no issue.',
   tickHint: 'Tick runners to pause or resume them.',

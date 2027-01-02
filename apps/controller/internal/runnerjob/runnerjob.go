@@ -13,6 +13,7 @@ package runnerjob
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -69,6 +70,29 @@ func Classify(inAnyJob, inOwnJob bool) Verdict {
 	}
 }
 
+// Limit is what a foreign job limits (CRSP868). A job with no CPU limit and no time
+// limit does not slow the runner, so the process in it is not stuck.
+type Limit struct {
+	// Known is false when the job could not be read: the pass then cannot say the
+	// job is harmless and keeps the service stuck.
+	Known bool
+	// CPUPct is the hard CPU limit in percent of all cores, 1 to 99; 0 when the job
+	// has none (a limit of 100 is none).
+	CPUPct int
+	// Time is true when the job has a process or job time limit.
+	Time bool
+	// Locked is true when the job allows no breakaway (neither BREAKAWAY_OK nor SILENT_BREAKAWAY_OK):
+	// a process in it may not be able to start a job of its own, and git fails with error 50 (OPS149).
+	Locked bool
+}
+
+// Limited says the job has a CPU limit below 100 or a time limit.
+func (l Limit) Limited() bool { return l.CPUPct > 0 && l.CPUPct < 100 || l.Time }
+
+// Harmful says a process in the job is stuck: the job slows it (Limited) or locks it so a child cannot
+// start a job of its own (Locked, OPS149).
+func (l Limit) Harmful() bool { return l.Limited() || l.Locked }
+
 // Sys is what the pass needs from the OS.
 type Sys interface {
 	// ServicePID is the process id of a running service, 0 when it does not run.
@@ -77,6 +101,8 @@ type Sys interface {
 	InJobs(pid uint32, name string) (anyJob, ownJob bool, err error)
 	// Assign puts the process in the job named name, making the job when needed.
 	Assign(name string, pid uint32) error
+	// ForeignLimit reads the CPU and time limit of the job the process stands in.
+	ForeignLimit(pid uint32) (Limit, error)
 }
 
 // Service is one runner service the pass looks at.
@@ -88,10 +114,17 @@ type Service struct {
 // Result is what a pass saw of one service.
 type Result struct {
 	Service string
+	// PID is the process id of the service when the pass read it, 0 when it did not.
+	PID     uint32
 	Verdict Verdict
 	// Stuck is true when the process is still inside a job that is not its own
-	// after the pass: only a start again gets it out.
+	// after the pass and that job limits CPU or time, or allows no breakaway (OPS149),
+	// or cannot be read: only a start again gets it out. A foreign job with no limit
+	// that allows breakaway is not stuck (CRSP868).
 	Stuck bool
+	// Limit is what the foreign job limits; the zero value when the process is in
+	// no foreign job.
+	Limit Limit
 	// Err is the reason the pass could not read or assign, "" when it could.
 	Err string
 }
@@ -133,6 +166,7 @@ func (k *Keeper) one(service string) Result {
 		}
 		return r
 	}
+	r.PID = pid
 	name := JobName(service)
 	anyJob, ownJob, err := k.Sys.InJobs(pid, name)
 	if err != nil {
@@ -152,13 +186,22 @@ func (k *Keeper) one(service string) Result {
 			k.clear(service)
 		}
 	case Foreign:
-		r.Stuck = true
 		// A nested job is accepted only when the old job allows it. Whatever it says,
-		// the old limit still holds, so the service stays Stuck.
+		// the old limit still holds.
 		if aerr := k.Sys.Assign(name, pid); aerr != nil {
 			r.Err = aerr.Error()
 		}
-		k.note(service, "stuck", service+" is in an old job limit; start it again to leave it")
+		lim, lerr := k.Sys.ForeignLimit(pid)
+		if lerr != nil {
+			lim = Limit{} // unknown: cannot be called harmless, so the service stays stuck
+		}
+		r.Limit = lim
+		r.Stuck = !lim.Known || lim.Harmful()
+		if r.Stuck {
+			k.note(service, "stuck", service+" is in an old job limit"+lim.describe()+"; start it again to leave it")
+		} else {
+			k.clear(service)
+		}
 	}
 	return r
 }
@@ -181,4 +224,22 @@ func (k *Keeper) clear(service string) {
 	k.mu.Lock()
 	delete(k.logged, service)
 	k.mu.Unlock()
+}
+
+// describe is the limit in words, " (CPU 25%, time limit)", "" when nothing is limited or known.
+func (l Limit) describe() string {
+	var p []string
+	if l.CPUPct > 0 && l.CPUPct < 100 {
+		p = append(p, "CPU "+strconv.Itoa(l.CPUPct)+"%")
+	}
+	if l.Time {
+		p = append(p, "time limit")
+	}
+	if l.Locked {
+		p = append(p, "no breakaway")
+	}
+	if len(p) == 0 {
+		return ""
+	}
+	return " (" + strings.Join(p, ", ") + ")"
 }

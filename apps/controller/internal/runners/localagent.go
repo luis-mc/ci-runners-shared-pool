@@ -15,6 +15,10 @@ import (
 // so LocalAgent ignores it.
 type LocalAgent struct {
 	Registry backend.Registry
+	// VM is the Windows job VM backend. Nil on every machine that has not set
+	// it up, and then a start that asks for a VM fails with a plain reason; a
+	// start that does not ask for one never looks at it (CRSP894).
+	VM backend.Backend
 }
 
 var _ Agent = (*LocalAgent)(nil)
@@ -28,6 +32,14 @@ func (l *LocalAgent) persistent() (backend.Backend, error) {
 		return nil, errors.New("this machine has no persistent runner backend")
 	}
 	return b, nil
+}
+
+// vm returns the Windows job VM backend, when this machine has one.
+func (l *LocalAgent) vm() (backend.Backend, error) {
+	if l.VM == nil {
+		return nil, errors.New("this machine has no Windows VM job backend (Windows VM jobs are not set up here)")
+	}
+	return l.VM, nil
 }
 
 // container returns the container backend, when this binary has one.
@@ -45,6 +57,9 @@ func isContainerRef(ref string) bool { return strings.Contains(ref, ":") }
 
 // forRef picks the backend that owns a handle.
 func (l *LocalAgent) forRef(ref string) (backend.Backend, error) {
+	if strings.HasPrefix(ref, backend.VMRefPrefix) {
+		return l.vm()
+	}
 	if isContainerRef(ref) {
 		return l.container()
 	}
@@ -55,6 +70,15 @@ func (l *LocalAgent) forRef(ref string) (backend.Backend, error) {
 // container (runners R5.25, R5.27); a registration token means a persistent
 // one. The caller has checked that the machine's allow list names the backend.
 func (l *LocalAgent) AddRunner(ctx context.Context, _ string, spec backend.RunnerSpec, cfg backend.StartConfig) (backend.Handle, error) {
+	if spec.WindowsVM {
+		// One job in a fresh VM (runners R5.16). Never a fallback to the kept
+		// runner or a container: that would remove the isolation.
+		b, err := l.vm()
+		if err != nil {
+			return backend.Handle{}, err
+		}
+		return b.Start(ctx, spec, cfg)
+	}
 	if cfg.JITConfig != "" {
 		b, err := l.container()
 		if err != nil {

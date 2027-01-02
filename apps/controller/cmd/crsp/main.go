@@ -29,6 +29,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/hypervvm/guestsvc"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backup"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/cli"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/config"
@@ -74,6 +75,16 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) > 0 && jobcmd.Handles(args[0]) {
 		// `crsp vm` and `crsp db-env` inside a container job (runners R5.48).
 		return jobcmd.Run(args[0], args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "guest" {
+		// Hidden: the service inside a Windows job VM (runners R5.160, CRSP892). It runs nowhere else.
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if err := guestsvc.Run(ctx, guestsvc.SystemDeps()); err != nil {
+			_, _ = fmt.Fprintln(stderr, "crsp guest:", err)
+			return 1
+		}
+		return 0
 	}
 	if len(args) > 0 && args[0] == "update-helper" {
 		// The detached install helper (internal/update); it outlives the service it restarts.
@@ -240,10 +251,15 @@ func runController() error {
 		return fmt.Errorf("open the secret store: %w", err)
 	}
 	sec = secrets.Learn(sec, secretRedactor.Add)
+	awsSvc, err := newAwsService(ctx, sec, version, mr.Service)
+	if err != nil {
+		return fmt.Errorf("prepare the AWS connection: %w", err)
+	}
+	go runAwsTick(ctx, awsSvc, logger)
 	ctl, err := buildController(ctx, controllerDeps{
 		Cfg: cfg, Logger: logger, DB: db, Secrets: sec, Ops: ops,
 		Machines: mr.Service, CA: mr.CA, PublicHost: mr.PublicHost, Packages: packageServer(mr), Updates: um, Lifecycle: lc, Health: mr.Health, Listen: listen, Queue: queue, Caches: mr.Caches, Link: mr.Link, AgentInstallers: agentInstallerService(mr), AgentStore: mr.AgentInstallers, Deps: mr.Deps, DepStore: mr.DepStore, MachineSecrets: mr.Secrets,
-		Hub: mr.Hub,
+		Hub: mr.Hub, Aws: awsSvc,
 	})
 	if err != nil {
 		return err

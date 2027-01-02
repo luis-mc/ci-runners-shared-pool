@@ -85,6 +85,8 @@ type Config struct {
 	JobSys runnerjob.Sys
 	// TimingProbe measures the time to GitHub (CRSP832). Nil means no probe; the agent command sets ProbeGithub.
 	TimingProbe TimingProbe
+	// GitRunner runs git as the account of a runner service (CRSP869, CRSP870). Nil means no probe; the agent command sets OSRunnerGit.
+	GitRunner RunnerGit
 	// PreparePool makes the runner image and, when persistent is set, the
 	// persistent pool container, for dependency setup (DEP9). Nil: they are
 	// made when the first runner starts.
@@ -96,6 +98,8 @@ type Config struct {
 	Images ImageSource
 	// RunnerAppVersion gives the oldest runner app version installed on this machine, "" when none (CRSP848); nil reports none.
 	RunnerAppVersion func() string
+	// VMStarts reads the start-stage times of Windows VM jobs for the machine report (CRSP901). Nil or a nil answer reports none.
+	VMStarts func() *agentv1.VmStartReport
 	// MacVMs counts the macOS VMs of this Mac for the machine report (machines
 	// R5.14); nil on any OS but macOS, and the report then says nothing.
 	MacVMs MacVMSource
@@ -468,9 +472,11 @@ type link struct {
 	// old limit; ghTiming is the last DNS and TLS timing to GitHub (CRSP832).
 	jobs     runnerJobs
 	ghTiming githubTimingCache
-	cfg      Config
-	stream   *connect.BidiStreamForClient[agentv1.SessionRequest, agentv1.SessionResponse]
-	sendMu   sync.Mutex
+	// gitRunner is the last probe of git as the runner account (CRSP869, CRSP870).
+	gitRunner gitRunnerCache
+	cfg       Config
+	stream    *connect.BidiStreamForClient[agentv1.SessionRequest, agentv1.SessionResponse]
+	sendMu    sync.Mutex
 	// reprobeMu guards the throttle of reprobeIfBroken (CRSP828 a).
 	// fixAnswered holds the command ids of fixes that were answered, so none is answered twice.
 	fixAnswered sync.Map

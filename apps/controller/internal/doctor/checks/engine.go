@@ -50,6 +50,8 @@ func machineEngine(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case s.Usable:
 			f.Severity, f.Title = doctor.OK, s.Machine.Name+" uses "+name+" "+s.Version
 			f.Detail = "The engine answers."
+		case s.WSLSilent:
+			wslSilentFinding(&f, s)
 		default:
 			f.Severity, f.Title = doctor.Warn, "The container engine is not usable on "+s.Machine.Name
 			f.Saw = "The " + name + " engine on " + s.Machine.Name + " does not answer."
@@ -70,6 +72,28 @@ func machineEngine(ctx context.Context, env doctor.Env) []doctor.Finding {
 	}
 	return out
 }
+
+// wslSilentFinding is the row for a WSL that does not answer (OPS147): what crsp saw, the one plain fix, and the
+// steps by hand. It has no button: the fix engine's allowlist (doctor R5.67) has no action that restarts the WSL
+// service, and crsp never restarts it by itself. The Get this machine ready link is left out too, since that wizard
+// asks WSL as well.
+func wslSilentFinding(f *doctor.Finding, s doctor.EngineState) {
+	f.Severity, f.Title = doctor.Warn, "WSL is not answering on "+s.Machine.Name
+	f.Saw = "WSL is not answering on " + s.Machine.Name + ". crsp started no second wsl.exe while it waits."
+	f.Detail = "Container runners cannot start here until WSL answers. crsp waits and restarts nothing by itself."
+	f.Fix = doctor.Fix{Text: "Restart the WSL service: open PowerShell as administrator, run the line below, then run the check again.",
+		Command: WSLRestartCommand, Admin: true, What: "Restarts the WSL service.", Target: s.Machine.Name}
+	f.NeedsAdmin = true
+	f.NoAction = true
+	f.Manual = []doctor.ManualSteps{{OS: "windows", Steps: []string{
+		"Open PowerShell as administrator.",
+		"Run the line below. It restarts the WSL service. Do not use wsl --shutdown: it hangs while WSL is stuck.",
+		"Check it worked with wsl --status in the same PowerShell.",
+	}, Commands: []string{WSLRestartCommand}}}
+}
+
+// WSLRestartCommand is the line shown for the one fix of a WSL that does not answer.
+const WSLRestartCommand = "Restart-Service WSLService"
 
 // EngineSetupQuery opens the dependency setup wizard on the machine page (dependency-setup DEP14).
 const EngineSetupQuery = "?setup=deps"

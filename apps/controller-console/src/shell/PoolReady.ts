@@ -5,7 +5,7 @@ import { useRefreshTick } from '../api/machines';
 import { useLoad } from '../api/hooks';
 import { useVersion } from '../live/LiveProvider';
 
-type Runner = Pick<Schemas['Runner'], 'state'>;
+type Runner = Pick<Schemas['Runner'], 'state' | 'removal'>;
 
 export interface PoolReady {
   ready: number;
@@ -14,7 +14,9 @@ export interface PoolReady {
 
 /** Runners that take or run a job are ready; a runner being removed is not counted at all. */
 export function poolReady(runners: readonly Runner[]): PoolReady {
-  const counted = runners.filter((r) => r.state !== 'removing');
+  const counted = runners.filter(
+    (r) => r.state !== 'removing' && !(r.removal && r.removal.state !== 'done'),
+  );
   return {
     ready: counted.filter((r) => r.state === 'idle' || r.state === 'busy').length,
     total: counted.length,

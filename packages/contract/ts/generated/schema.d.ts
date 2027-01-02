@@ -1219,6 +1219,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/aws/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether AWS is connected
+         * @description aws-overflow R5.30 and decision 0010 (CRSP880). The state of the one AWS connection the per-job overflow and the cloud machine share. Never carries a credential, a key or an account id. 501 until the backend task builds it.
+         */
+        get: operations["getAwsConnection"];
+        put?: never;
+        /**
+         * Connect AWS
+         * @description aws-overflow R5.10 to R5.14 and decision 0010 Q-A (CRSP880). Starts or completes the one AWS connection (IAM Roles Anywhere, no stored AWS secret). Without `connection_string` it starts the connection; with it the pasted value from the stack's Outputs completes it. 409 when AWS is connected already. 501 until the backend task builds it.
+         */
+        post: operations["connectAws"];
+        /**
+         * Disconnect AWS
+         * @description aws-overflow R5.70 (CRSP880). Forgets the connection and its keys on this controller. 404 when AWS is not connected. 501 until the backend task builds it.
+         */
+        delete: operations["disconnectAws"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/aws/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the AWS machines
+         * @description decision 0010 (CRSP883). The AWS machines of this controller, the newest first, with what they cost this month at the estimated hourly prices. Empty while AWS is not connected.
+         */
+        get: operations["listCloudMachines"];
+        put?: never;
+        /**
+         * Add an AWS machine
+         * @description decision 0010 (CRSP883). Makes a new machine of kind `cloud` and starts its instance; it joins the pool by the join file in its user data. 409 when AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit. 400 when the size is not one the owner allowed in the wizard or does not fit the system.
+         */
+        post: operations["launchCloudMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a cloud machine
+         * @description decision 0010 (CRSP880). Starts a new instance for a machine of kind `cloud` that is not running, so it joins the pool. The id is the id of an AWS machine (GET /api/v1/aws/machines). 404 for an unknown id. 409 when the machine is running already, AWS is not connected, the most machines at once is reached, or one more hour would pass the monthly limit.
+         */
+        post: operations["startCloudMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/terminate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Terminate a cloud machine
+         * @description decision 0010 Q-B (CRSP880). Ends the instance of a machine of kind `cloud`; an instance is never kept stopped, so this is the only way to end one by hand and there is no stop route. Nothing on its root disk is kept. 404 for an unknown id. 409 when the instance has ended already or a job is running on the machine.
+         */
+        post: operations["terminateCloudMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/this-pc": {
         parameters: {
             query?: never;
@@ -1703,6 +1795,26 @@ export interface paths {
          * @description CRSP848 (runners R5.38). Updates each persistent runner of the machine that runs an older runner app than the one crsp pins: it waits for the job to end, replaces the files, keeps the registration and starts the runner again. Each runner has its own result (`updated`, `current`, `waiting for the job to end` or `failed` with the reason); a partial failure answers 200. Ephemeral runners take the new version from their next job.
          */
         post: operations["updateMachineRunnerApp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/machines/{machineId}/git/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Git on a machine with its package manager
+         * @description CRSP937 (machines R5.11). Asks the agent to update Git with the machine's package manager (apt, dnf, winget). The machine must be drained, like any host command. A failure answers 200 with `ok` false and the real reason, and writes one Activity event (`machine.component_update_failed`); only an unknown machine answers 404.
+         */
+        post: operations["updateMachineGit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8821,6 +8933,7 @@ export interface components {
          *     }
          */
         Machine: {
+            kind?: components["schemas"]["MachineKind"];
             /** @description LOOK438 (D807). Where the machine's join is, for the first run's machines table and Turn on. It replaces the prototype's GET /api/v1/machine-joins. Named join_state because state is the machine's lifecycle (MachineState). A machine that joined before this field existed reads ready. */
             join_state?: components["schemas"]["MachineJoinState"];
             /** @description LOOK438 (D807). What a needs_you machine waits for, each with its button. Empty otherwise. */
@@ -8888,6 +9001,53 @@ export interface components {
             reason: string;
             /** @description True when the account holds the right to log on as a service now, so the reason is something else. */
             logon_right?: boolean;
+        };
+        /**
+         * @description decision 0010 (CRSP880). `self_hosted` is a machine of the owner that joined with the agent; `cloud` is an AWS instance crsp starts and ends. A machine with no kind is `self_hosted`.
+         * @enum {string}
+         */
+        MachineKind: "self_hosted" | "cloud";
+        /**
+         * @description aws-overflow section 4.1. `connecting` waits for the stack's connection string.
+         * @enum {string}
+         */
+        AwsConnectionState: "not_connected" | "connecting" | "connected" | "expiring" | "failed";
+        /**
+         * @description The one AWS connection (CRSP880). Carries no credential, key or account id.
+         * @example {
+         *       "state": "connected",
+         *       "region": "eu-west-1",
+         *       "checked_at": "2027-01-01T10:00:00Z"
+         *     }
+         */
+        AwsConnection: {
+            state: components["schemas"]["AwsConnectionState"];
+            /** @description The AWS region of the connection, for example `eu-west-1`. Absent while `not_connected`. */
+            region?: string;
+            /**
+             * Format: date-time
+             * @description When the last check of the connection ran.
+             */
+            checked_at?: string;
+            /** @description Why the state is `failed`, in plain words. */
+            reason?: string;
+            limits?: components["schemas"]["AwsLimits"];
+            /** @description The 7 checks of Test connection (aws-overflow R5.30), in order, as of the last run. */
+            checks?: components["schemas"]["AwsCheck"][];
+            stack?: components["schemas"]["AwsStackFile"];
+            /** @description The last 4 characters of the account, never the whole account (UX-18). */
+            account_last4?: string;
+            /** @description Which store holds the keys on this computer, in words (aws-overflow R5.22). */
+            store?: string;
+        };
+        AwsConnectRequest: {
+            /** @description The AWS region to connect, for example `eu-west-1`. */
+            region: string;
+            /** @description The one value copied from the stack's Outputs. Absent on the first call; with it the connection completes. */
+            connection_string?: string;
+            limits?: components["schemas"]["AwsLimits"];
+            /** @description With no `connection_string`, true runs the 7 checks again on a connected or failed connection (Check again, Test again). */
+            recheck?: boolean;
         };
         MachineList: {
             items: components["schemas"]["Machine"][];
@@ -9381,6 +9541,8 @@ export interface components {
             /** @description The controller has an address to download it from. */
             can_fetch: boolean;
             sha256?: string;
+            /** @description The AWS CloudFormation page where the owner uploads the file, in the connection's region. The controller builds it; the console holds no AWS address. */
+            open_url?: string;
             /** Format: int64 */
             stored_bytes?: number;
             /** Format: date-time */
@@ -12973,6 +13135,7 @@ export interface components {
             thermal?: components["schemas"]["HealthThermal"];
             load?: components["schemas"]["HealthLoad"];
             pool_use?: components["schemas"]["HealthPoolUse"];
+            vm_start?: components["schemas"]["HealthVmStart"];
         };
         HealthBoot: {
             unknown_reason?: string;
@@ -13080,6 +13243,15 @@ export interface components {
             installed_version?: string;
             latest_version?: string | null;
             update_available: boolean;
+            /** @description CRSP937. True for Git on a machine whose package manager owns it (Debian, Ubuntu, Fedora). `latest_version` is then the newest version that package manager offers, and `update_available` is decided from it, not from upstream. */
+            from_distribution?: boolean;
+        };
+        /** @description CRSP937. What an update of Git did. `ok` false carries the real `reason` the machine or the controller gave; the same text is in the machine's Activity. */
+        UpdateGitResult: {
+            ok: boolean;
+            /** @description The Git version after the update. */
+            version?: string;
+            reason?: string;
         };
         HealthUpdates: {
             unknown_reason?: string;
@@ -13123,6 +13295,45 @@ export interface components {
             max_temp_celsius?: number;
             throttled?: boolean;
             throttle_detail?: string;
+        };
+        /** @description CRSP928 (runners R5.161, CRSP901). How long the Windows VM jobs of this machine took to start: the median of the total and of each of the five stages over the latest starts (at most 50), and the latest 10 starts one by one. It is present only on a machine whose agent has the Windows VM backend. `known` is false until the first start; the median is shown to a person only from 10 starts (runners R6.5). */
+        HealthVmStart: {
+            known: boolean;
+            /** @description How many starts the medians read. */
+            count: number;
+            /** Format: int64 */
+            median_ms: number;
+            /**
+             * Format: int64
+             * @description The aim for the median total (90 s).
+             */
+            target_ms: number;
+            /** @description The stage with the largest median: disk, create, fence, boot or guest. Empty with no starts. */
+            slowest?: string;
+            /** @description The median of each stage, in start order. */
+            stages: components["schemas"]["HealthVmStartStage"][];
+            /** @description The latest starts, newest first. */
+            recent: components["schemas"]["HealthVmStartOne"][];
+        };
+        HealthVmStartStage: {
+            /** @enum {string} */
+            name: "disk" | "create" | "fence" | "boot" | "guest";
+            /** Format: int64 */
+            ms: number;
+        };
+        HealthVmStartOne: {
+            /** @description The runner the VM was made for. */
+            job: string;
+            /** @description The repository the job was for; absent when the start did not know it. */
+            repository?: string;
+            /**
+             * Format: date-time
+             * @description When the start was made; absent when unknown.
+             */
+            at?: string;
+            /** Format: int64 */
+            total_ms: number;
+            stages: components["schemas"]["HealthVmStartStage"][];
         };
         /** @description OPS104 (machines R5.72). What the container engine says each pool container of this machine uses now, read from its counters (never from the container logs), with the spin and auto-start state. unknown_reason says why the figures are missing; a missing figure is never 0. */
         HealthPoolUse: {
@@ -13861,6 +14072,90 @@ export interface components {
             lines: {
                 [key: string]: components["schemas"]["RunnerProposalCount"];
             };
+        };
+        /** @description The owner's limits of the AWS connection (aws-overflow 4.2, step 1). */
+        AwsLimits: {
+            /** @description Most instances at once. Default 2. */
+            max_runners?: number;
+            /** @description Longest job in minutes. Default 60. */
+            max_minutes?: number;
+            /**
+             * Format: double
+             * @description Monthly limit in USD; crsp stops starting instances at this amount. Default 20.
+             */
+            monthly_usd?: number;
+            /** @description A cloud machine with no job for this many hours is terminated (decision 0010 Q-C). Default 8. */
+            idle_hours?: number;
+            instance_types?: string[];
+        };
+        AwsCheck: {
+            id: string;
+            label: string;
+            /** @enum {string} */
+            state: "ok" | "failed" | "skipped";
+            /** @description The AWS answer in plain words when the check failed. */
+            detail?: string;
+        };
+        /** @description decision 0010 (CRSP883). One AWS machine of the owner. The record stays after its instance ends, so the page keeps the history and the cost. Holds no credential, key or account id. */
+        AwsCloudMachine: {
+            id: string;
+            name: string;
+            kind: components["schemas"]["MachineKind"];
+            region: string;
+            /** @description The instance type, for example `c7a.xlarge`. */
+            type: string;
+            /** @enum {string} */
+            arch: "x64" | "arm64";
+            /** @enum {string} */
+            system: "linux-x64" | "linux-arm64";
+            /** @description The AWS instance id while an instance exists; empty after it ended. */
+            instance?: string;
+            /** @enum {string} */
+            state: "starting" | "running" | "terminating" | "ended";
+            /**
+             * Format: double
+             * @description The estimated on-demand price per hour, Linux, in USD.
+             */
+            hourly_usd: number;
+            /** Format: date-time */
+            launched_at?: string;
+            /** Format: date-time */
+            ended_at?: string;
+            /**
+             * @description Why the instance ended; owner, idle, limit, lost, sweep or disconnect.
+             * @enum {string}
+             */
+            ended_by?: "owner" | "idle" | "limit" | "lost" | "sweep" | "disconnect";
+        };
+        AwsCloudMachines: {
+            items: components["schemas"]["AwsCloudMachine"][];
+            /**
+             * Format: double
+             * @description What the machines cost this month, per second at the estimated hourly prices.
+             */
+            spent_usd: number;
+            /**
+             * Format: double
+             * @description The monthly limit the owner set. Zero while AWS is not connected.
+             */
+            monthly_usd: number;
+        };
+        AwsLaunchRequest: {
+            /** @description The machine's name. Empty gives a name made from the id. */
+            name?: string;
+            /** @description An instance type the owner allowed in the wizard. */
+            type: string;
+            /** @enum {string} */
+            system: "linux-x64" | "linux-arm64";
+        };
+        /** @description The filled CloudFormation file the owner uploads in AWS (aws-overflow R5.14). Holds no secret. */
+        AwsStackFile: {
+            /** @description crsp-aws-<controller-id>.yaml */
+            name: string;
+            body: string;
+            sha256: string;
+            /** @description The AWS CloudFormation page where the owner uploads the file, in the connection region. The controller builds it; the console holds no AWS address. */
+            open_url?: string;
         };
     };
     responses: {
@@ -15616,6 +15911,165 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getAwsConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The connection. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsConnection"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    connectAws: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AwsConnectRequest"];
+            };
+        };
+        responses: {
+            /** @description The connection, in the state it reached. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsConnection"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    disconnectAws: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disconnected; the connection is back to `not_connected`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsConnection"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listCloudMachines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The machines and the month's cost. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCloudMachines"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    launchCloudMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AwsLaunchRequest"];
+            };
+        };
+        responses: {
+            /** @description Starting. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCloudMachine"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    startCloudMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Starting. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCloudMachine"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    terminateCloudMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Terminating. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwsCloudMachine"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     getThisPc: {
         parameters: {
             query?: never;
@@ -16333,6 +16787,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UpdateRunnerAppResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    updateMachineGit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The result, done or failed with its reason. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateGitResult"];
                 };
             };
             default: components["responses"]["Error"];

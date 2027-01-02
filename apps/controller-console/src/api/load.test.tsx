@@ -5,6 +5,7 @@ import {
   LOAD_TIMEOUT_TEXT,
   REFRESH_GAP_MS,
   REFRESH_WAIT_MS,
+  TIMEOUT_RETRY_MS,
   useLoad,
   withDeadline,
 } from './hooks';
@@ -224,6 +225,26 @@ describe('useLoad deadline (CRSP645)', () => {
     expect(signals[0]?.aborted).toBe(true);
     await settle(() => result.current.reload());
     expect(result.current.result).toMatchObject({ state: 'ready', data: 7 });
+  });
+
+  it('asks again by itself after a timeout, without a press on Try again (CRSP907)', async () => {
+    let n = 0;
+    const load = () => {
+      n += 1;
+      // The first request waits for a free connection for good; the second is answered.
+      return n === 1 ? new Promise<number>(() => undefined) : Promise.resolve(9);
+    };
+    const { result } = renderHook(() => useLoad(load, ['key']));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(LOAD_DEADLINE_MS);
+    });
+    expect(result.current.result.state).toBe('failed');
+    expect(n).toBe(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(TIMEOUT_RETRY_MS);
+    });
+    expect(n).toBe(2);
+    expect(result.current.result).toMatchObject({ state: 'ready', data: 9 });
   });
 
   it('keeps the last data on screen when a refresh runs past the deadline', async () => {

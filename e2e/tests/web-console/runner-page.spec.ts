@@ -1,4 +1,4 @@
-// LOOK355 (owner D564, D565, LOOK327, D599), LOOK455, LOOK456 (D694, D816): the runner page is tabs: Overview, Settings, About and
+// LOOK355 (owner D564, D565, LOOK327, D599), LOOK455, LOOK456 (D694, D816): the runner page is tabs: Overview (the facts once, CRSP935), Settings and
 // Issues last, no Activity. Save is the one primary of the Settings tab. No Now pane, no last jobs, no checks and no events.
 import { expect, test } from '@playwright/test';
 import { runner, signedIn, viewer } from './fixtures';
@@ -13,7 +13,7 @@ test('runner page: the tabs hold the actions, Dependencies and Setup, no live da
   await expect(
     page.getByRole('heading', { level: 1, name: 'crsp-linux-1' }),
   ).toBeVisible();
-  for (const name of ['Overview', 'Settings', 'About', 'Issues 0'])
+  for (const name of ['Overview', 'Settings', 'Issues 0'])
     await expect(page.getByRole('tab', { name, exact: true })).toBeVisible();
   for (const tab of ['Activity', 'Health', 'Events'])
     await expect(page.getByRole('tab', { name: tab })).toHaveCount(0);
@@ -23,12 +23,26 @@ test('runner page: the tabs hold the actions, Dependencies and Setup, no live da
   await expect(actions.getByRole('button', { name: 'Pause' })).toBeVisible();
   await expect(actions.getByRole('button', { name: 'Drain' })).toBeVisible();
   await expect(actions.getByRole('button', { name: 'Remove' })).toBeVisible();
-  await page.getByRole('tab', { name: 'About', exact: true }).click();
-  await expect(page.getByRole('region', { name: /^Setup/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'About', exact: true })).toHaveCount(0);
+  await expect(page.getByText('Labels (runs-on)', { exact: true })).toBeVisible();
+  await expect(page.getByText('Runs as', { exact: true })).toHaveCount(0);
   await page.getByRole('tab', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('region', { name: /^Dependencies/ })).toBeVisible();
   const bar = page.getByRole('region', { name: 'Runner', exact: true });
   await expect(bar.getByRole('button', { name: 'Save' })).toBeDisabled();
+});
+
+// CRSP935: the address of the old About tab opens the merged screen.
+test('runner page: ?tab=about opens the Overview with the Setup facts', async ({
+  page,
+}) => {
+  await base().install(page);
+  await page.goto('/pool/runners/r1?tab=about');
+  await expect(page.getByRole('tab', { name: 'Overview', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.getByText('Labels (runs-on)', { exact: true })).toBeVisible();
 });
 
 test('runner page: an unknown tab address opens the Overview', async ({ page }) => {
