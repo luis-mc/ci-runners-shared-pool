@@ -3,6 +3,7 @@ package checks
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -106,16 +107,63 @@ func healthDisk(ctx context.Context, env doctor.Env) []doctor.Finding {
 				continue
 			}
 			bad++
-			out = append(out, healthFinding(check, r, doctor.Fail, fmt.Sprintf("The %s disk of %s is filling up", strings.ReplaceAll(d.Role, "_", " "), r.m.Name),
-				fmt.Sprintf("%s (%s, %s free): %s.", d.Path, d.Role, fmtGiB(d.FreeBytes), strings.Join(why, "; ")),
+			out = append(out, healthFinding(check, r, doctor.Fail, diskTitle(d, r.m.Name),
+				fmt.Sprintf("%s (%s, %s free): %s.", d.Path, strings.Join(diskRoles(d), ", "), fmtGiB(d.FreeBytes), strings.Join(why, "; ")),
 				fmt.Sprintf("%s has %.0f%% free, %s of space.", d.Path, d.FreePct, fmtGiB(d.FreeBytes)),
-				doctor.Fix{Text: "Free space on that volume: remove old images and build cache, or add disk. Jobs stop when it is full."}))
+				doctor.Fix{Text: diskFix(d, r.h.Docker)}))
 		}
 		if bad == 0 {
 			out = append(out, okFinding(check, r, "The disks of "+r.m.Name+" have room"))
 		}
 	}
 	return out
+}
+
+// diskRoleWords are the names of the roles, as the console shows them.
+var diskRoleWords = map[string]string{"system": "system", "data_dir": "crsp data", "docker": "Docker", "runner_work": "runner work"}
+
+// diskRoles names every role of the filesystem of d, the first one first.
+func diskRoles(d doctor.DiskHealth) []string {
+	var out []string
+	for _, role := range append([]string{d.Role}, d.OtherRoles...) {
+		w, ok := diskRoleWords[role]
+		if !ok {
+			w = role
+		}
+		out = append(out, w)
+	}
+	return out
+}
+
+func diskTitle(d doctor.DiskHealth, machine string) string {
+	roles := diskRoles(d)
+	if len(roles) == 1 {
+		return fmt.Sprintf("The %s disk of %s is filling up", roles[0], machine)
+	}
+	last := len(roles) - 1
+	return fmt.Sprintf("The disk of %s for %s and %s is filling up", machine, strings.Join(roles[:last], ", "), roles[last])
+}
+
+// diskFix says what to remove from the filesystem of d (CRSP945): Docker's parts with their sizes when Docker keeps
+// its data there, else the files of the roles on it.
+func diskFix(d doctor.DiskHealth, docker *doctor.DockerHolds) string {
+	roles := append([]string{d.Role}, d.OtherRoles...)
+	var what string
+	switch {
+	case slices.Contains(roles, "docker"):
+		images, cache, volumes := "unused Docker images", "the Docker build cache", "Docker volumes"
+		if docker != nil {
+			images += fmt.Sprintf(" (all images take %s)", fmtGiB(docker.ImagesBytes))
+			cache += fmt.Sprintf(" (%s)", fmtGiB(docker.BuildCacheBytes))
+			volumes += fmt.Sprintf(" (%s)", fmtGiB(docker.VolumesBytes))
+		}
+		what = fmt.Sprintf("Remove %s and %s. %s are not removed by that: list them with `docker system df -v` and remove only those you no longer need.", images, cache, volumes)
+	case slices.Contains(roles, "runner_work"):
+		what = "Remove old job folders in the runner work folder on " + d.Path + "."
+	default:
+		what = "Remove files you no longer need on " + d.Path + ", such as old downloads and logs."
+	}
+	return what + " Or add disk. Jobs stop when it is full."
 }
 
 // healthRestart: a restart is pending and the OS may do it while jobs run.

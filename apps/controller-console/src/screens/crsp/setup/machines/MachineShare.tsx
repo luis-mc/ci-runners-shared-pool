@@ -62,7 +62,7 @@ export function MachineShare({
     budget_memory_pct: m.settings.budget_memory_pct,
     ...(loaded ? { job_limits: limitsOf(loaded) } : {}),
   };
-  // D769: crsp writes `.wslconfig` and restarts WSL when no Linux job runs; the page says what it did.
+  // The WSL cap line. Since CRSP975 the agent only reads the cap; the other states come from an older agent.
   const wsl = m.policy?.wsl_cap;
   const wslBusy = wsl?.state === 'restarting' || wsl?.state === 'pending_idle';
   // The page hands a new `onChanged` on every render; the timer keeps the latest one and is not reset by it.

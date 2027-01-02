@@ -512,6 +512,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		KVM:           reportSources{fleet: fleet, link: d.Link},
 		Engines:       reportSources{fleet: fleet, link: d.Link},
 		ContainerDNS:  reportSources{fleet: fleet, link: d.Link},
+		PoolHealth:    reportSources{fleet: fleet, link: d.Link},
 		RunnerLimits:  reportSources{fleet: fleet, link: d.Link},
 		GitHubTiming:  reportSources{fleet: fleet, link: d.Link},
 		GitRunner:     reportSources{fleet: fleet, link: d.Link},

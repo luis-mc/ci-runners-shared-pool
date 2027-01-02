@@ -1,6 +1,6 @@
 // The words and the order of the commit checks page (prototype Checks7Screen, LOOK166). Pure functions: the page
 // passes data only.
-import type { StatusKind } from '@crsp/ui';
+import { formatDuration, type StatusKind } from '@crsp/ui';
 import type { Schemas } from '../../api/api';
 
 export type CommitChecks = Schemas['CommitChecks'];
@@ -35,6 +35,12 @@ export const STATE_KIND: Record<CheckState, StatusKind> = {
   passed: 'ok',
 };
 
+/** The Time cell: a queued check says 'waiting'; a check that never ran says nothing. `seconds` is in seconds. */
+export function timeWords(c: CommitCheck): string {
+  if (c.state === 'queued') return STATE_WORDS.queued;
+  return c.seconds ? formatDuration(c.seconds) : '';
+}
+
 /** The permissions the page asks for when GitHub lets crsp read none of the checks. */
 export const CHECKS_PERMISSIONS = ['checks', 'statuses'] as const;
 
@@ -56,12 +62,26 @@ export function resultLine(items: readonly CommitCheck[]): string {
 export const statusLine = (items: readonly CommitCheck[]): string =>
   `${items.length} checks, ${countOf(items, 'failed')} failed.`;
 
+/** Every failed check with its first failing step (else what it reported), then what was skipped. */
 export function problemLine(items: readonly CommitCheck[]): string | undefined {
-  const bad = items.find((c) => c.state === 'failed');
-  if (!bad) return undefined;
+  const bad = items.filter((c) => c.state === 'failed');
+  if (bad.length === 0) return undefined;
+  const list = bad
+    .map((c) => {
+      const why = c.failed_step ? `step ${c.failed_step}` : c.note?.replace(/[.;]+$/, '');
+      return why ? `${c.name} (${why})` : c.name;
+    })
+    .join('; ');
   const skipped = countOf(items, 'skipped');
-  const note = bad.note ? `${bad.name}: ${bad.note}.` : `${bad.name} failed.`;
-  return skipped > 0 ? `${note} ${skipped} checks were skipped because of it.` : note;
+  const head = `${bad.length} ${bad.length === 1 ? 'check' : 'checks'} failed: ${list}.`;
+  if (skipped === 0) return head;
+  return `${head} ${skipped} ${skipped === 1 ? 'check was' : 'checks were'} skipped.`;
+}
+
+/** The Needed to merge cell. A wrong "No" would tell a reader to merge past a red check. */
+export function neededWord(c: CommitCheck, requiredKnown: boolean): string {
+  if (c.required) return 'Yes';
+  return requiredKnown ? 'No' : 'unknown';
 }
 
 /** The lead under the title: "repo · pull request #n · branch · commit sha". */

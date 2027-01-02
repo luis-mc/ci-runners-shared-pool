@@ -14,8 +14,10 @@ import (
 
 // The Docker disk compact policy (caches R5.51 to R5.54, machines R5.66). On Windows,
 // Docker Desktop keeps its data in a WSL2 disk file that grows and never
-// shrinks. The controller compacts it by itself, through the maintain path:
-// hold the machine, drain it, run `docker-compact`, release it.
+// shrinks. A compact goes through the maintain path: hold the machine, drain
+// it, run `docker-compact`, release it. On Windows it restarts WSL, so there
+// only a person starts it (StartCompact with confirm, CRSP975); elsewhere the
+// controller also starts it by itself.
 
 // Compact modes. An empty mode is automatic: on for a Windows machine whose
 // agent reported a Docker Desktop disk file, off for the others.
@@ -50,6 +52,9 @@ const (
 	CompactSkipToday    = "done_today"
 	CompactSkipRunning  = "already_running"
 	CompactSkipChange   = "change_open"
+	// CompactSkipApproval: a Windows compact restarts WSL, so it waits for a
+	// person to press Compact now (CRSP975).
+	CompactSkipApproval = "needs_approval"
 )
 
 // DockerDisk is what the agent last reported about Docker's disk file.
@@ -190,6 +195,8 @@ func DecideCompact(in CompactInput) CompactDecision {
 	switch {
 	case !in.LastAt.IsZero() && in.Now.Sub(in.LastAt) < CompactMinGap:
 		return no(CompactSkipToday)
+	case in.OS == "windows":
+		return no(CompactSkipApproval)
 	case in.Running > 0 || in.Queued > 0:
 		return no(CompactSkipBusy)
 	case in.IdleSince.IsZero() || in.Now.Sub(in.IdleSince) < p.Idle:
@@ -339,7 +346,7 @@ func (s *Service) CompactStatus(m Machine, set Settings) CompactStatus {
 }
 
 // CompactPass looks at every machine once and starts a compact where the policy
-// says so. Each compact runs in its own goroutine (it can last an hour); a test
+// says so, never on Windows (DecideCompact). Each compact runs in its own goroutine (it can last an hour); a test
 // waits for them with WaitCompact. It returns the decision per machine id.
 func (s *Service) CompactPass(ctx context.Context) (map[string]CompactDecision, error) {
 	ms, err := s.o.Repo.ListMachines(ctx)
@@ -609,7 +616,8 @@ func mergeRepos(a, b []string) []string {
 }
 
 // StartCompact is the owner's Compact now (caches R5.58): the same drain,
-// compact and resume as the automatic one, started by a person. Without
+// compact and resume as the automatic one, started by a person, and on Windows
+// the only way to start it. Without
 // confirm it answers NeedsConfirmationError that names the size that can be
 // reclaimed and what happens to jobs; with it the compact runs in the
 // background, because it can last an hour, and the machine page shows it as
@@ -642,7 +650,7 @@ func (s *Service) StartCompact(ctx context.Context, actor, id string, confirm bo
 			Names: []string{
 				fmt.Sprintf("Can be reclaimed: %s (the disk file is %s, Docker uses %s)", dockercompact.FormatBytes(disk.Reclaimable()), dockercompact.FormatBytes(disk.FileBytes), dockercompact.FormatBytes(disk.UsedBytes)),
 				"New jobs wait in the queue; no job is stopped",
-				"Docker restarts, and the machine takes jobs again when it is done",
+				"WSL and Docker restart, so every container and WSL session on this PC stops; the machine takes jobs again when it is done",
 			},
 		}
 	}

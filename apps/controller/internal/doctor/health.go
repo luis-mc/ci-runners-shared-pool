@@ -12,11 +12,18 @@ import (
 // DiskHealth is one volume of a machine.
 type DiskHealth struct {
 	Role, Path string
+	// OtherRoles are the further roles on the same filesystem.
+	OtherRoles []string
 	// Known is false when the OS could not give the free space.
 	Known         bool
 	FreePct       float64
 	FreeBytes     int64
 	DaysUntilFull *float64
+}
+
+// DockerHolds is what the parts of Docker take on disk.
+type DockerHolds struct {
+	ImagesBytes, BuildCacheBytes, VolumesBytes int64
 }
 
 // MachineHealth is what the health checks read of one machine.
@@ -27,6 +34,8 @@ type MachineHealth struct {
 	ReceivedAt time.Time
 
 	Disks []DiskHealth
+	// Docker is what Docker holds on the machine; nil when it was not read.
+	Docker *DockerHolds
 
 	RestartPending    bool
 	RestartMayHitJobs bool

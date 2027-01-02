@@ -21,7 +21,7 @@ code:
   - apps/controller-console/src/features/repositories/**
   - apps/controller-console/src/features/users/**
 design_system: [CORE-3, CORE-5, components 4, components 9, components 15, components 18, components 19, rules UX-5, rules UX-6, rules UX-9, rules UX-22, rules UX-26, rules UX-28, rules UX-29, rules UX-30, rules UX-38, rules UX-58, rules UX-62]
-last_verified: 2026-12-30
+last_verified: 2027-01-02
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -407,7 +407,7 @@ Back end only. Admission (OPS74) and runner creation before assignment (wave 2) 
 
 **R5.121** (LOOK159, built) — `POST /api/v1/runs/{runId}/force-cancel`. Re-run, cancel and force cancel need the optional permission `actions: write`; without it the answer is 409 `needs_permission` with the grant steps. Each accepted call writes one audit row (`run.rerun`, `run.cancel`, `run.force_cancel`). Admin role.
 
-**R5.122** (LOOK159, built) — `GET /api/v1/commits/{sha}/checks`: every check run and commit status of the commit with state, where it ran, seconds, whether branch protection requires it, whether it comes from outside Actions, and a link to the crsp run and job. A permission the App lacks (`checks: read`, `statuses: read`, `administration: read`) is listed in `missing_permissions` and the answer still comes, from crsp's own jobs; no check is marked required when the rules cannot be read (`required_known` false). Any signed-in user.
+**R5.122** (LOOK159, built) — `GET /api/v1/commits/{sha}/checks`: every check run and commit status of the commit with state, where it ran, seconds, whether branch protection requires it, whether it comes from outside Actions, and a link to the crsp run and job. A permission the App lacks (`checks: read`, `statuses: read`, `administration: read`) is listed in `missing_permissions` and the answer still comes, from crsp's own jobs; The time is end minus start, in seconds, of the latest attempt; a job cancelled before a runner took it has none (CRSP954). Required checks are those of the pull request's base branch, from branch protection and from rulesets. `required_known` is true only when every rule was read; it is false without a pull request, without `administration: read`, or with a required-workflow rule, and an unmarked check is then unknown, not unneeded (CRSP955). A failed check carries its first failing step (`failed_step`) when crsp has the job's steps. Any signed-in user.
 
 ## 6. Non-functional requirements
 
