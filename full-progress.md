@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 10:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 10:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.51.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**11**</sub> | <sub>**1**</sub> | <sub>**5**</sub> | <sub>**11**</sub> | <sub>**40**</sub> |
+| <sub>**11**</sub> | <sub>**1**</sub> | <sub>**5**</sub> | <sub>**12**</sub> | <sub>**40**</sub> |
 
 ![Needs you](https://img.shields.io/badge/11%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP929` Port S3 cache switch in AWS setup (CRSP906 prototype); `CRSP931` RELEASE-200: VM start stages + S3 cache switch ports (CRSP928, CRSP929); `CRSP932` RELEASE-201: plugin config update 1.102.0 / 2.50.3 (CRSP923); `CRSP934` Pool Repositories and Timeline load slowly (2027-01-02); `CRSP935` Runner page: merge Overview and About into one screen; size wording; `CRSP936` Repositories: TURN OFF and opt-out for every repo using the pool; `CRSP937` Components: Git update on Debian shows the real error; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows; `OPS150` A runner for a cancelled job must not hold a slot or show in use
 
@@ -46,7 +46,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~05:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>2 local agents ~2.5 h, join 30 min, CI 40 min</sub> |
 
-**RELEASE-200 CI as of 10:18 UTC** · CI 7 workflows: 7 passed
+**RELEASE-200 CI as of 10:19 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -81,7 +81,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**02 Jan ~07:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1.5 h, then waits for R200 CI, CI 40 min</sub> |
 
-**RELEASE-201 CI as of 10:18 UTC** · CI 4 workflows: 4 passed
+**RELEASE-201 CI as of 10:19 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -112,11 +112,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~08:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>after RELEASE-201 merge ~07:05, join+CI ~75 min</sub> |
 
-**RELEASE-202 CI as of 10:18 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-202 CI as of 10:19 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 16m 23s</sub> | <sub>[CI run 53281145054 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281145054 "CI run 53281145054 · pull request on CRSP933-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>elapsed 24m 30s</sub> | <sub>[CI run 53281145054 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281145054 "CI run 53281145054 · pull request on CRSP933-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 40s</sub> | <sub>[dev-standards run 53281144839 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144839 "dev-standards run 53281144839 · pull request on CRSP933-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 1m 47s</sub> | <sub>[Package run 53281144841 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144841 "Package run 53281144841 · pull request on CRSP933-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>09:54 UTC</sub> | <sub>in 1m 07s</sub> | <sub>[website run 53281144863 · pull request on CRSP933-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53281144863 "website run 53281144863 · pull request on CRSP933-integration")</sub> |
@@ -164,7 +164,7 @@ gantt
 
 </details>
 
-## To do (10)
+## To do (11)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -179,6 +179,7 @@ gantt
 | <sub>`CRSP902`</sub> | <sub>Windows VMs: measure 20 cold, waiting and checkpoint starts</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP904`</sub> | <sub>Windows VMs: roll-out (Help, guide, site, defaults)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`CRSP916`</sub> | <sub>Main goes red on docs freshness after each release</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP939`</sub> | <sub>Fix flaky update test: TempDir cleanup not empty</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS135`</sub> | <sub>Windows job VMs: fresh Hyper-V VM per job, per-repo cache disk</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`OPS151`</sub> | <sub>NUC drops offline often; its 3 disks fill in a day</sub> | <sub>—</sub> | <sub>—</sub> |
 
@@ -272,14 +273,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1716)
+## All tasks by feature (1717)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>18</sub> | <sub>4</sub> | <sub>882</sub> | <sub>964</sub> | <sub>97%</sub> |
+| <sub>project</sub> | <sub>19</sub> | <sub>4</sub> | <sub>882</sub> | <sub>965</sub> | <sub>97%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>operations</sub> | <sub>5</sub> | <sub>0</sub> | <sub>137</sub> | <sub>151</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
