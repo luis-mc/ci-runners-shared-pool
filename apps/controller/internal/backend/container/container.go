@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -19,6 +20,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/sys"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/config"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsvc"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/lancache"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry/builds"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
@@ -65,6 +67,9 @@ type Config struct {
 	KVM bool
 	// CrspHostPath is the agent's linux binary for the read-only mount.
 	CrspHostPath string
+	// CacheService runs the machine's crsp-cache container and gives jobs its
+	// addresses (CRSP971).
+	CacheService bool
 	// LinuxCrsp gives the crsp binary the Linux image copies, for arch
 	// ("amd64" or "arm64"), when CrspHostPath is empty (OPS60, registry R5.82).
 	// DefaultConfig sets it; nil means the agent's own file, which is still
@@ -194,10 +199,14 @@ type Backend struct {
 	mu        sync.Mutex
 	draining  map[string]bool   // pool name -> a swap waits for idle
 	dbRunners map[string]string // runner ref -> runner id, for runners that got a database
-	owners    runners.MemoryRoleOwners
-	cpus      *CPUAllocator   // nil when the config has no CPU budget
-	pushWG    sync.WaitGroup  // background pushes to staging (registry R5.16)
-	caDone    map[string]bool // registry hosts whose engine CA is installed (registry R5.12)
+	// The grants of the cache service (CRSP971). cacheMu guards them.
+	cacheMu      sync.Mutex
+	cachePools   map[string]*poolCache
+	cacheCleared bool
+	owners       runners.MemoryRoleOwners
+	cpus         *CPUAllocator   // nil when the config has no CPU budget
+	pushWG       sync.WaitGroup  // background pushes to staging (registry R5.16)
+	caDone       map[string]bool // registry hosts whose engine CA is installed (registry R5.12)
 	// buildGate lets one image build run at a time on this machine (decision D20).
 	buildGate *builds.Gate
 	// psync is the state of the scripts check of the persistent pool (runners R5.154).
@@ -237,7 +246,7 @@ func New(d sys.Deps, eng Engine, cfg Config) *Backend {
 	if cfg.VMImageMirror == "" {
 		cfg.VMImageMirror = d.Addresses.VMImageMirror
 	}
-	b := &Backend{d: d, eng: eng, cfg: cfg, draining: map[string]bool{}, dbRunners: map[string]string{}, buildGate: builds.NewGate(), protected: map[string]int{}}
+	b := &Backend{d: d, eng: eng, cfg: cfg, draining: map[string]bool{}, dbRunners: map[string]string{}, cachePools: map[string]*poolCache{}, buildGate: builds.NewGate(), protected: map[string]int{}}
 	b.buildHash = buildHashOf(cfg)
 	if b.cfg.RegistryRequest == nil {
 		b.cfg.RegistryRequest = b.imageDetails
@@ -359,6 +368,7 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	if err := b.admitWork(ctx, pool, owner+"/"+repo); err != nil {
 		return h, err
 	}
+	cacheKey := b.prepareCache(ctx, &plan.Pool, r)
 	if err := b.ensurePool(ctx, plan.Pool); err != nil {
 		return h, err
 	}
@@ -375,9 +385,11 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	}
 	plan.RunnerEnv["HOME"] = jobHome(r.Name)
 	b.home.begin(h.Ref, b.now())
-	startArgs := []string{"exec", "-i", "-w", jobDir(r.Name)}
-	startArgs = append(startArgs, envArgs(plan.RunnerEnv)...)
-	startArgs = append(startArgs, pool, "sh", "-c", runnerScript)
+	var cacheEnv map[string]string
+	if key, ok := lancache.RepoKey(owner + "/" + repo); ok {
+		cacheEnv = b.grantCache(ctx, pool, key, r, cacheKey)
+		maps.Copy(plan.RunnerEnv, cacheEnv)
+	}
 	steps := []struct {
 		step string
 		args []string
@@ -387,6 +399,7 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	}
 	rollback := func() {
 		// Do not leave a half-made folder, a config file or a login behind.
+		b.releaseCache(context.WithoutCancel(ctx), pool, r.Name)
 		_ = b.cleanUp(ctx, pool, r.Name)
 		if db != nil {
 			_ = db.Remove(ctx, r.ID)
@@ -421,6 +434,13 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 			return h, fail(err)
 		}
 	}
+	// The patch is on the job's own runner copy, so it comes after "prepare".
+	if cacheEnv != nil {
+		maps.Copy(plan.RunnerEnv, b.redirectCache(ctx, pool, r.Name))
+	}
+	startArgs := []string{"exec", "-i", "-w", jobDir(r.Name)}
+	startArgs = append(startArgs, envArgs(plan.RunnerEnv)...)
+	startArgs = append(startArgs, pool, "sh", "-c", runnerScript)
 	if err := b.startRunner(ctx, startArgs, cfg.JITConfig+"\n"); err != nil {
 		return h, fail(err)
 	}
@@ -697,6 +717,7 @@ func (b *Backend) CleanUp(ctx context.Context, h backend.Handle) error {
 	if IsDockerJobContainer(pool) {
 		return b.cleanUpDockerJob(ctx, pool, name)
 	}
+	b.releaseCache(ctx, pool, name)
 	b.mu.Lock()
 	err := b.cleanUp(ctx, pool, name)
 	b.mu.Unlock()
@@ -872,10 +893,11 @@ func DefaultConfig() Config {
 	}
 	cacheRoot, cacheOld := CacheRootFor(runtime.GOOS, os.Getenv, root)
 	cfg := Config{
-		Assets:    images.FS,
-		BuildRoot: filepath.Join(root, "crsp", "image-build"),
-		BaseName:  "linux-base",
-		Pins:      defaultPins(),
+		CacheService: true,
+		Assets:       images.FS,
+		BuildRoot:    filepath.Join(root, "crsp", "image-build"),
+		BaseName:     "linux-base",
+		Pins:         defaultPins(),
 		// OPS104: a pool container is capped by default at the CPU budget of the
 		// machine (60% of its cores, at least 1; CRSP_POOL_CPUS changes it), so a
 		// spinning process cannot take the whole machine. The pool size of the

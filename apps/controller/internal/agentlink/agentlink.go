@@ -256,6 +256,14 @@ func (a *Agent) AddRunner(ctx context.Context, machineID string, spec backend.Ru
 	return h, nil
 }
 
+// ConfirmCacheTrust tells the agent whose code the job of a pooled runner
+// runs (runners.CacheConfirmer). No answer comes back: a lost message only
+// keeps the pool from saving.
+func (a *Agent) ConfirmCacheTrust(_ context.Context, machineID, runnerName string, own bool) error {
+	return a.L.Sender.Send(machineID, &agentv1.SessionResponse{Message: &agentv1.SessionResponse_ConfirmCacheTrust{
+		ConfirmCacheTrust: &agentv1.ConfirmCacheTrust{RunnerName: runnerName, OwnCode: own}}})
+}
+
 // StopService stops a runner's service without removing anything.
 func (a *Agent) StopService(ctx context.Context, machineID, service string) error {
 	return a.stop(ctx, machineID, service, false)

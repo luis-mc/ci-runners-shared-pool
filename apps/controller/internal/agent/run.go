@@ -852,7 +852,7 @@ func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {
 		_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_CommandResult{CommandResult: &agentv1.CommandResult{CommandId: m.Redetect.GetCommandId(), Ok: true, Outcome: "done"}}})
 	case *agentv1.SessionResponse_ReportMachine:
 		l.spawn(func() { l.reportMachine(ctx, m.ReportMachine.GetCommandId()) })
-	case *agentv1.SessionResponse_AddRunner, *agentv1.SessionResponse_StopRunner,
+	case *agentv1.SessionResponse_AddRunner, *agentv1.SessionResponse_StopRunner, *agentv1.SessionResponse_ConfirmCacheTrust,
 		*agentv1.SessionResponse_RemoveRunner, *agentv1.SessionResponse_DrainRunner:
 		l.runnerCmd(ctx, msg)
 	case *agentv1.SessionResponse_ListenerControl:

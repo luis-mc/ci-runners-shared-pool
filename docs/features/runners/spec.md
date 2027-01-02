@@ -220,6 +220,8 @@ Route files (`poollayers.Service`, scripts `images/persistent/add-layer.sh`, `la
 
 **R5.39** (M1) — **Cache folders, quotas and disk guard.** Each persistent runner has its own tool cache and Rust build cache folders under its folder, exported to its jobs as `CI_TOOLS_DIR` and `CARGO_TARGET_DIR`, with the quotas declared in configuration (default 20 GiB and 40 GiB). The job-completed hook evicts the oldest entries over a quota, between jobs only. The job-started gate holds new jobs while the volume has under 10% free, and the doctor reports it. The rules, the defaults and the tests are caches R5.36 to R5.39. Built (CRSP21, CRSP26). Replaces the milestone 7 plan for the cache cap.
 
+A pool container also gets the machine's cache service (caches R5.243 to R5.249, CRSP971, CRSP972): its own network to `crsp-cache`, a job token, package addresses, and, on a runner version the patch was checked for, `actions/cache` on the local service. A runner start never fails because of the cache.
+
 ### 5.8 Labels
 
 **R5.36** (M1) — **Generic labels only.** A runner carries only `self-hosted`, its OS, its architecture, `docker`, `kvm`, `gpu` and the pool name. Each capability label is added only when the agent has checked it works (for example `kvm` only when `/dev/kvm` is usable by the runner). The controller refuses any other label with the reason (port DS R5.36, R5.37; learning 7). A size label `cpu=N` or `ram=N` (scheduling R5.67a, CRSP264) and a size class name (`small`, `medium`, `large`, `xl`; CRSP815) are also generic labels, and the ephemeral demand matcher accepts them; a bad value is refused with the reason, and the job container's CPU and memory caps are lowered to it, never raised.

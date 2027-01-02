@@ -315,6 +315,11 @@ type Agent interface {
 	CleanUp(ctx context.Context, machineID, serviceName string) error
 }
 
+// CacheConfirmer is an Agent that can reach a machine's cache service.
+type CacheConfirmer interface {
+	ConfirmCacheTrust(ctx context.Context, machineID, runnerName string, own bool) error
+}
+
 // Auditor writes the audit entry of every add, remove and replace (R6.8).
 type Auditor interface {
 	Audit(ctx context.Context, actor, action, machineID, subject, detail string)

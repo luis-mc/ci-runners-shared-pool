@@ -202,7 +202,17 @@ message SessionResponse {
     // Job Object. The controller sends it only when the machine's report says
     // `runner_restart_fix`.
     RestartRunnerServices restart_runner_services = 42;
+    // CRSP971: what is known of the job a pooled runner took, for the cache
+    // service's right to save. No answer is sent.
+    ConfirmCacheTrust confirm_cache_trust = 43;
   }
+}
+
+// ConfirmCacheTrust names the runner that took a job. own_code is true when
+// the job runs code of the repository's own branches and never a fork's.
+message ConfirmCacheTrust {
+  string runner_name = 1;
+  bool own_code = 2;
 }
 
 // Hello opens a session. On reconnect it carries what the agent runs now, so
