@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/cache/**", "apps/controller/internal/mirror/**", "apps/controller/internal/lancache/**", "apps/controller/internal/tools/**", "apps/controller/internal/runnercache/**", "apps/controller/internal/caches/**", "apps/controller/internal/vmcheck/**", "apps/controller/internal/dockercompact/**"]
 design_system: [UX-4, UX-6, UX-9, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-34, UX-38, UX-41, UX-58, UX-62]
-last_verified: 2027-01-01
+last_verified: 2027-01-02
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -216,6 +216,24 @@ The owner chose option 1 of the CRSP342 study on 27 Nov 2026: the controller pro
 
 **R5.80** (M7, CRSP272, Built: `apps/controller/internal/lancache/pkgproxy.go`) — **Package proxy safety.** A proxy call is answered only from a private, link-local or loopback address (else 403), only with the token of its repository (an HMAC of the repository key with a secret the controller keeps in `<base>/packages.key`, mode 0600; else 401), and only while `package_proxy` is on (else 404). Every stored name carries the repository key, so one repository never reads another's entries. Only the upstream hosts of the five kinds (npm, PyPI and its file host, the crates index and download host, the five apt hosts) are fetched; a path that would leave them is refused. Tokens never reach a log line or the audit log (R6.5).
 
+### The machine's cache service and job token (CRSP971, CRSP972, decisions D325 to D330)
+
+**R5.222** (CRSP971, Built: `apps/controller/internal/backend/container/cachesvc.go`, `apps/controller/cmd/crsp/cache_cmd.go`) — **One cache container per machine.** A machine with the container backend runs `crsp-cache`: `crsp cache serve` from the pool image, read-only, without capabilities and with no published port, its store on the volume `crsp-cache-data`, 512 MB of memory. Each pool container joins its own network `crsp-cache-<pool>` with the cache container, so two pools cannot reach each other. The agent has no cache port. Docker-job pairs and persistent runners do not use this service.
+
+**R5.223** (CRSP971, Built: `apps/controller/internal/lancache/jobauth.go`, `jobservice.go`) — **Job token and grant.** The agent signs a token for each runner (repository, runner, 24 hour end) with a key the cache container keeps, and writes a grant that ties the pool's network address to one repository. The service answers only an address with a grant. A cache call that names another repository is refused (403). The package addresses need the token as well.
+
+**R5.224** (CRSP971, Built: `apps/controller/internal/cachetrust/cachetrust.go`, `apps/controller/internal/demand/demand.go`) — **Who may save.** A pool may save only while every runner in it is confirmed to run the repository's own code: a job of the repository's own branches, never a fork, `pull_request_target`, `workflow_run`, `issue_comment` or an event that could not be read. A runner that is not confirmed reads only; if it ran a job, the pool container stays read-only. A refused save answers `cache write denied:` (R5.5). Saved entries are shared by all own branches of the repository.
+
+**R5.225** (CRSP971, Built: `apps/controller/internal/lancache/policy.go`) — **Caps and eviction.** The service holds 12 GiB at most. Over the cap it removes, in order, entries not read for 7 days, then the entries of a repository over half the cap, then the least recently read, down to 90%. It refuses a save that would leave under 10 GiB free on the disk. The tool, tool-cache and Rust folders of one lane together hold 8 GiB at most (2, 2 and 4 GiB).
+
+**R5.226** (CRSP971, Built: `apps/controller/internal/lancache/serviceenv.go`) — **Packages.** The job's environment points npm, pip and Cargo at the service. pip keeps the public index as a second list. apt is not pointed at it.
+
+**R5.227** (CRSP971) — **The service down does not fail a job.** A pool start that cannot reach the service logs one line and starts the runner without it, on GitHub's cache. A service that dies in the middle of a job makes cache steps warn; an npm install or an artifact step of that job can fail.
+
+**R5.228** (CRSP972, Built: `apps/controller/internal/runners/cacheredirect.go`, `pins.json` `cache_redirect`) — **`actions/cache` on the local service.** At a pool runner start the job's own runner copy is patched so the results address the pool sets stays, and `ACTIONS_RESULTS_URL` points at `crsp-cache`. The patch applies only to a `Runner.Worker.dll` whose SHA-256 is listed (Linux x64 and arm64 of the pinned runner). Any other runner is left alone and uses GitHub's cache. Artifact and other results calls go on to GitHub unchanged (R5.6). No DNS name or certificate is changed.
+
+**R5.229** (CRSP972, Built: `guards/actions-cache.contract.test.ts`) — **Proven with the real client.** The `contract` test project saves and restores a small file and a 140 MiB file with `@actions/cache` against `crsp cache serve`.
+
 ### Runner cache quotas and disk guard (milestone 1)
 
 Owner decision of 2026-11-14 (CRSP21, CRSP26; dev-standards D302): on 14 Nov an old-pool runner's Rust build cache reached 320 GB, filled the system drive and stopped every runner. Persistent runners keep their caches between jobs, so the cap is built with them and not with the milestone 7 caches. Sizes are declared in configuration and checked, never measured live to decide a size.
@@ -371,7 +389,9 @@ Third-party prior art (read, not used): falcondev-oss `github-actions-cache-serv
 
 ### 7.2 Runner redirect
 
-Decision D2 (proposed): the product's runner images and persistent runner installs use a runner patched at install so that a product-set address wins over `ResultsServiceUrl` for `ACTIONS_RESULTS_URL`. The patch is tied to the pinned runner version and its SHA-256; an unknown runner version gets no patch and the pool falls back to GitHub's cache (R6.7). The doctor reports which runners are redirected. Because the whole results address is redirected, the server passes every non-cache call to GitHub (R5.6).
+Built for pool containers as R5.228: the patch is made on the runner copy of one job, not in the image.
+
+Decision D2: the product's runner images and persistent runner installs use a runner patched at install so that a product-set address wins over `ResultsServiceUrl` for `ACTIONS_RESULTS_URL`. The patch is tied to the pinned runner version and its SHA-256; an unknown runner version gets no patch and the pool falls back to GitHub's cache (R6.7). The doctor reports which runners are redirected. Because the whole results address is redirected, the server passes every non-cache call to GitHub (R5.6).
 
 ### 7.3 Parts
 
@@ -592,7 +612,8 @@ Open questions for the owner:
 Built in milestone 2 (CRSP53): R5.43 and R5.44 as library code and mounts; CRSP68: the pool start takes the lane when it makes the pool container. Built in milestone 1: R5.36 to R5.40, R5.45, R5.48 and R5.49. Not built there: the folders are made by the runner's first job, not by the agent at install; the alert of the disk guard is the job log line and the doctor finding (no notification yet); the quotas are the same for every runner (a per-machine value waits for the machine settings, whose `cache_cap_bytes` is stored but not yet read by the quota); the VM boot of `vm_check`. Later milestones are built in part, see the status line at the top. In addition:
 
 - **Package proxy, the rest** (CRSP272 follow-ups): the pool image making `/etc/apt` writable for the runner user, Cargo for jobs whose own `CARGO_HOME` the tool store makes per job (the hook writes the runner's `CARGO_HOME` only), per-kind sizes of the package proxy on its card; container runners (the CA file must be mounted into the pool container); org-wide runners (no single repository to scope by); the doctor line per cache that turned itself off; `crsp caches settings`; the registry mirror's folder inside the one budget; hit and served numbers kept across a controller restart (they are in memory today).
-- **Hub, row V** (CRSP272 follow-ups, unchanged): the receiver's LAN listener, Put Block and protobuf bodies and the real `@actions/cache` contract test; the refresh timer and push webhook; the scheduler reading warmth; the git rewrite at runner start (R5.12).
+- **Hub, row V** (CRSP272 follow-ups, unchanged): the receiver's LAN listener and protobuf bodies; the refresh timer and push webhook; the scheduler reading warmth; the git rewrite at runner start (R5.12).
+- **Machine cache service, the rest** (CRSP971): the SHA-pinned tool download endpoint; Docker-job pairs and persistent runners; apt; the console numbers of the service.
 - **Cache sharing between pools**: not planned. The seam is the pool column in `cache_entries`.
 - **Remote cache machines outside the local network**: waits for cloud machines (decision 0004).
 
