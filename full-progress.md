@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 00:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 00:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**8**</sub> | <sub>**12**</sub> | <sub>**56**</sub> |
+| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**5**</sub> | <sub>**12**</sub> | <sub>**60**</sub> |
 
-![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `CRSP926` RELEASE-197: runner clean-up, cache folder, WSL probe fixes; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
+![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass; `OPS144` comics-organizer: secret scan step times out after 2 min on Windows
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,12 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-197
-  R197 agents :done, r197p0, 2027-01-01T19:50, 2027-01-01T22:20
-  R197 join :done, r197p1, 2027-01-01T22:20, 2027-01-01T22:50
-  R197 ci :done, r197p2, 2027-01-01T22:50, 2027-01-01T23:30
-  R197 merge :done, r197p3, 2027-01-01T23:30, 2027-01-01T23:40
-  R197 Live :milestone, r197m, 2027-01-01T23:40, 0m
   section RELEASE-198
   R198 agents :done, r198p0, 2027-01-01T19:50, 2027-01-01T23:59
   R198 join :active, r198p1, 2027-01-01T23:59, 2027-01-02T00:30
@@ -30,42 +24,6 @@ gantt
   R198 merge :r198p3, 2027-01-02T01:10, 2027-01-02T01:20
   R198 Live :milestone, r198m, 2027-01-02T01:20, 0m
 ```
-
-### RELEASE-197 — runner clean-up, cache folder, WSL probe fixes
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**01 Jan ~23:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>join 30 min, CI 40 min</sub> |
-
-**RELEASE-197 CI as of 00:00 UTC** · CI 7 workflows: 7 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>in 15m 29s</sub> | <sub>[CI run 53215574055 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215574055 "CI run 53215574055 · pull request on CRSP926-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>in 44s</sub> | <sub>[dev-standards run 53215573948 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573948 "dev-standards run 53215573948 · pull request on CRSP926-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>in 4m 03s</sub> | <sub>[Installer packages run 53215573942 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573942 "Installer packages run 53215573942 · pull request on CRSP926-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>in 2m 15s</sub> | <sub>[Package run 53215573970 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573970 "Package run 53215573970 · pull request on CRSP926-integration")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:42 UTC</sub> | <sub>in 21s</sub> | <sub>[Train cleanup run 53217944987 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53217944987 "Train cleanup run 53217944987 · pull request on CRSP926-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>in 3m 28s</sub> | <sub>[Tray smoke run 53215573958 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573958 "Tray smoke run 53215573958 · pull request on CRSP926-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:21 UTC</sub> | <sub>in 1m 16s</sub> | <sub>[website run 53215573929 · pull request on CRSP926-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53215573929 "website run 53215573929 · pull request on CRSP926-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>19:50</sub> | <sub>22:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>22:20</sub> | <sub>22:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>22:50</sub> | <sub>23:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>23:30</sub> | <sub>23:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`OPS145`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>01 Jan ~23:40</sub> | <sub>CI 5 workflows: 5 passed</sub> |
-| <sub>`OPS146`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>01 Jan ~23:40</sub> | <sub>—</sub> |
-| <sub>`OPS147`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>01 Jan ~23:40</sub> | <sub>CI 7 workflows: 6 passed, 1 cancelled</sub> |
-
-</details>
 
 ### RELEASE-198 — console ports of LOOK510/511/512 and CRSP863
 
@@ -140,13 +98,17 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (56)
+## Shipped in the last 48 hours (60)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`OPS146`</sub> | <sub>Linux pool container: Access is denied on crsp cache folder</sub> | <sub>CRSP926</sub> | <sub>02 Jan 00:02</sub> |
+| <sub>`OPS147`</sub> | <sub>WSL hangs and crsp piles up wsl.exe probes</sub> | <sub>CRSP926</sub> | <sub>02 Jan 00:02</sub> |
+| <sub>`CRSP926`</sub> | <sub>RELEASE-197: runner clean-up, cache folder, WSL probe fixes</sub> | <sub>RELEASE-197</sub> | <sub>02 Jan 00:01</sub> |
+| <sub>`OPS145`</sub> | <sub>Runner marked not clean after a failed job takes no job until cleaned</sub> | <sub>CRSP926</sub> | <sub>02 Jan 00:01</sub> |
 | <sub>`CRSP925`</sub> | <sub>RELEASE-196: job folder on disk, flaky web test</sub> | <sub>RELEASE-196</sub> | <sub>01 Jan 23:05</sub> |
 | <sub>`CRSP924`</sub> | <sub>Flaky web test: Runner proposal Applying button</sub> | <sub>CRSP925</sub> | <sub>01 Jan 23:04</sub> |
 | <sub>`CRSP906`</sub> | <sub>AWS setup: optional S3 cache for AWS machines (off by default)</sub> | <sub>—</sub> | <sub>01 Jan 20:28</sub> |
@@ -213,9 +175,9 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>14</sub> | <sub>4</sub> | <sub>877</sub> | <sub>955</sub> | <sub>98%</sub> |
+| <sub>project</sub> | <sub>13</sub> | <sub>4</sub> | <sub>878</sub> | <sub>955</sub> | <sub>98%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
-| <sub>operations</sub> | <sub>3</sub> | <sub>3</sub> | <sub>133</sub> | <sub>148</sub> | <sub>95%</sub> |
+| <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>136</sub> | <sub>148</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>24</sub> | <sub>26</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
