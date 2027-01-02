@@ -179,14 +179,21 @@ func (b *Backend) PoolUseSnapshot(now time.Time) (use []PoolUse, starts []AutoSt
 func (b *Backend) WatchLoop(ctx context.Context, every time.Duration) {
 	t := time.NewTicker(every)
 	defer t.Stop()
+	guard := time.NewTicker(DiskCheckEvery)
+	defer guard.Stop()
 	for {
 		if err := b.WatchPools(ctx); err != nil && ctx.Err() == nil {
 			b.log("watch", "the pool containers could not be read: "+err.Error())
 		}
-		select {
-		case <-ctx.Done():
-			return
-		case <-t.C:
+		for wait := true; wait; {
+			select {
+			case <-ctx.Done():
+				return
+			case <-guard.C:
+				b.GuardDisk(ctx)
+			case <-t.C:
+				wait = false
+			}
 		}
 	}
 }
@@ -229,6 +236,9 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 			busy, berr := b.busy(ctx, r.name)
 			u.JobRunning = busy || berr != nil // fails closed: an unreadable answer is not a spin
 			b.trackSpin(&u, now, cfg)
+			if !IsPersistentPool(r.name) {
+				b.sweepRunners(ctx, r.name)
+			}
 			b.markRunning(r.name, now)
 		} else {
 			b.dropSpin(r.name)

@@ -25,6 +25,16 @@ type fakeDocker struct {
 	containers map[string]*fakeC // by name
 	images     map[string]fakeImg
 	workers    int // Runner.Worker processes, in whatever pool is asked
+	// The work areas (CRSP966, CRSP967): `du` answers homeKB for a home and jobKB per runner
+	// folder, dfKB is what `df` says inside a container.
+	homeKB      map[string]int64 // container -> size of its home
+	jobKB       map[string]int64 // container:runner -> size of its folder
+	dfKB        int64
+	wipes       []string        // containers whose home was emptied
+	wipeFail    bool            // the wipe leaves something behind
+	rmFail      bool            // removing a runner folder fails
+	deadRunners map[string]bool // container:runner with no process
+	stops       []string        // container:runner crsp stopped, with the message
 	// onBusyCheck runs at every pgrep, so a test can change the world.
 	onBusyCheck func(n int)
 	busyChecks  int
@@ -86,6 +96,16 @@ type fakeC struct {
 	startErr string    // `docker start` fails with this
 	starts   int       // `docker start` calls that worked
 	pair     string    // the crsp.docker-job label: the key of a Docker pair
+}
+
+// remove deletes a path and what is under it.
+func (c *fakeC) remove(p string) {
+	delete(c.files, p)
+	for k := range c.files {
+		if strings.HasPrefix(k, p+"/") {
+			delete(c.files, k)
+		}
+	}
 }
 
 // user is the Config.User of the container: the --user of its run arguments.
@@ -679,6 +699,12 @@ found:
 			}
 			return sys.Result{Stdout: "99\n"}
 		}
+		if strings.HasPrefix(rest[len(rest)-1], JobsDir+"/") { // has this runner a job
+			if f.workers > 0 {
+				return sys.Result{Stdout: "1234\n"}
+			}
+			return sys.Result{ExitCode: 1}
+		}
 		f.busyChecks++
 		if f.onBusyCheck != nil {
 			f.mu.Unlock()
@@ -689,6 +715,8 @@ found:
 			return sys.Result{Stdout: "1234\n"}
 		}
 		return sys.Result{ExitCode: 1}
+	case "df":
+		return sys.Result{Stdout: fmt.Sprintf("Filesystem 1024-blocks Used Available Capacity Mounted on\noverlay 100000000 1 %d 1%% /home/runner\n", f.dfKB)}
 	case "pkill":
 		return sys.Result{ExitCode: 1}
 	case "stat": // stat -c %u <dir>...: the uid of each volume
@@ -798,6 +826,43 @@ found:
 			return sys.Result{Stdout: c.files[StateDir+"/layer.out"], ExitCode: len(c.files[StateDir+"/layer.fail"])}
 		}
 		script := rest[2]
+		switch script {
+		case removeJobScript:
+			if f.rmFail {
+				return fail1("rm: cannot remove '" + rest[4] + "': Permission denied")
+			}
+			c.remove(rest[4])
+			return ok0()
+		case wipeHomeScript:
+			if f.wipeFail {
+				return fail1("left: /home/runner/.cache")
+			}
+			f.wipes = append(f.wipes, a[i])
+			for _, d := range []string{RunnerHome, WorkTmpfsTmp, WorkTmpfsVarTmp} {
+				c.remove(d)
+			}
+			delete(f.homeKB, a[i])
+			return ok0()
+		case measureScript:
+			if rest[4] != RunnerHome {
+				return ok0()
+			}
+			out := fmt.Sprintf("%d\t%s\n", f.homeKB[a[i]], RunnerHome)
+			for k, kb := range f.jobKB {
+				if pool, name, _ := strings.Cut(k, ":"); pool == a[i] {
+					out += fmt.Sprintf("%d\t%s\n", kb, jobDir(name))
+				}
+			}
+			return sys.Result{Stdout: out}
+		case aliveScript:
+			if f.deadRunners[a[i]+":"+strings.TrimPrefix(rest[4], JobsDir+"/")] {
+				return sys.Result{ExitCode: 1}
+			}
+			return ok0()
+		case stopJobScript:
+			f.stops = append(f.stops, a[i]+":"+strings.TrimPrefix(rest[4], JobsDir+"/")+" "+rest[5])
+			return ok0()
+		}
 		switch {
 		case strings.HasPrefix(script, "cd \"$1/bin\"") && strings.Contains(script, "sha256sum"):
 			var out []string
@@ -825,12 +890,7 @@ found:
 			c.owners[rest[4]] = user
 		case strings.HasPrefix(script, "rm -rf"):
 			for _, p := range rest[4:] {
-				delete(c.files, p)
-				for k := range c.files {
-					if strings.HasPrefix(k, p+"/") {
-						delete(c.files, k)
-					}
-				}
+				c.remove(p)
 			}
 		case strings.HasPrefix(script, "IFS= read -r c"):
 			// The start script reads the config from stdin only.
