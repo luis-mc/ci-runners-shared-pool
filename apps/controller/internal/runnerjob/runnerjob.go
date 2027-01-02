@@ -81,10 +81,17 @@ type Limit struct {
 	CPUPct int
 	// Time is true when the job has a process or job time limit.
 	Time bool
+	// Locked is true when the job allows no breakaway (neither BREAKAWAY_OK nor SILENT_BREAKAWAY_OK):
+	// a process in it may not be able to start a job of its own, and git fails with error 50 (OPS149).
+	Locked bool
 }
 
 // Limited says the job has a CPU limit below 100 or a time limit.
 func (l Limit) Limited() bool { return l.CPUPct > 0 && l.CPUPct < 100 || l.Time }
+
+// Harmful says a process in the job is stuck: the job slows it (Limited) or locks it so a child cannot
+// start a job of its own (Locked, OPS149).
+func (l Limit) Harmful() bool { return l.Limited() || l.Locked }
 
 // Sys is what the pass needs from the OS.
 type Sys interface {
@@ -107,10 +114,13 @@ type Service struct {
 // Result is what a pass saw of one service.
 type Result struct {
 	Service string
+	// PID is the process id of the service when the pass read it, 0 when it did not.
+	PID     uint32
 	Verdict Verdict
 	// Stuck is true when the process is still inside a job that is not its own
-	// after the pass and that job limits CPU or time (or cannot be read): only a
-	// start again gets it out. A foreign job with no limit is not stuck (CRSP868).
+	// after the pass and that job limits CPU or time, or allows no breakaway (OPS149),
+	// or cannot be read: only a start again gets it out. A foreign job with no limit
+	// that allows breakaway is not stuck (CRSP868).
 	Stuck bool
 	// Limit is what the foreign job limits; the zero value when the process is in
 	// no foreign job.
@@ -156,6 +166,7 @@ func (k *Keeper) one(service string) Result {
 		}
 		return r
 	}
+	r.PID = pid
 	name := JobName(service)
 	anyJob, ownJob, err := k.Sys.InJobs(pid, name)
 	if err != nil {
@@ -185,7 +196,7 @@ func (k *Keeper) one(service string) Result {
 			lim = Limit{} // unknown: cannot be called harmless, so the service stays stuck
 		}
 		r.Limit = lim
-		r.Stuck = !lim.Known || lim.Limited()
+		r.Stuck = !lim.Known || lim.Harmful()
 		if r.Stuck {
 			k.note(service, "stuck", service+" is in an old job limit"+lim.describe()+"; start it again to leave it")
 		} else {
@@ -223,6 +234,9 @@ func (l Limit) describe() string {
 	}
 	if l.Time {
 		p = append(p, "time limit")
+	}
+	if l.Locked {
+		p = append(p, "no breakaway")
 	}
 	if len(p) == 0 {
 		return ""
