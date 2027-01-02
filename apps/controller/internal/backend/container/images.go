@@ -389,12 +389,14 @@ func (b *Backend) DeleteUnusedImages(ctx context.Context) ([]string, error) {
 }
 
 // cleanBuilderCache drops the build cache after a build, so the layers of a
-// finished build do not fill the disk (IMG6). A failure only goes to the log.
+// finished build do not fill the disk (IMG6), and holds what is left to
+// BuildCacheCap. A failure only goes to the log.
 func (b *Backend) cleanBuilderCache(ctx context.Context) {
 	res, err := b.run(ctx, "builder", "prune", "--force")
 	if err != nil || res.ExitCode != 0 {
 		b.log("prepare image", "the build cache was not cleaned")
 	}
+	b.capBuildCache(ctx)
 }
 
 // protect keeps an image key out of PruneImages until the returned func runs.
@@ -415,7 +417,8 @@ func (b *Backend) protect(key string) func() {
 // and deletes older ones that no pool container uses (runners R5.33). With a
 // disk reading it also deletes the oldest unused images until the images fit
 // the disk budget (IMG6). An image that a container uses, or that waits for
-// its swap, is never deleted. It returns the keys it deleted.
+// its swap, is never deleted. It returns the keys it deleted. It also removes
+// the old release images (pruneReleaseImages), which have no key.
 func (b *Backend) PruneImages(ctx context.Context, keep int) ([]string, error) {
 	if keep < 1 {
 		keep = b.cfg.KeepImages
@@ -476,6 +479,9 @@ func (b *Backend) PruneImages(ctx context.Context, keep int) ([]string, error) {
 		if r.ExitCode == 0 {
 			gone = append(gone, im.Key)
 		}
+	}
+	if err := b.pruneReleaseImages(ctx); err != nil {
+		return gone, fmt.Errorf("release images: %w", err)
 	}
 	return gone, nil
 }

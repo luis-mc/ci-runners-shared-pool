@@ -72,7 +72,7 @@ func TestBuildLabelsCarryKeyVersionAndBuild(t *testing.T) {
 			t.Errorf("label %q missing in %s", want, build)
 		}
 	}
-	if r.f.builderPrunes != 1 {
+	if r.f.builderPrunes != 2 { // the dangling cache, then the cap (CRSP973)
 		t.Errorf("the build cache must be cleaned after a build: %d", r.f.builderPrunes)
 	}
 }
