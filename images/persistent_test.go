@@ -487,6 +487,10 @@ func newSup(t *testing.T) *sup {
 		t.Skip("the container scripts run on Linux")
 	}
 	root := t.TempDir()
+	// A tick leaves the listener starting in the background, so it can still
+	// write under root while the test's folder is removed. This runs after the
+	// test's reap and before TempDir's own removal.
+	t.Cleanup(func() { until(10*time.Second, func() bool { return os.RemoveAll(root) == nil }) })
 	s := &sup{t: t, state: filepath.Join(root, "state"), deps: filepath.Join(root, "deps"), rn: filepath.Join(root, "run")}
 	p := &pool{t: t}
 	p.write(filepath.Join(s.state, "runners.d", "r1.env"), "")
