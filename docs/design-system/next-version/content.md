@@ -158,6 +158,8 @@ A message is one or two short sentences in plain words. It names the thing, neve
 | Details | The note of the change as plain text, with no key name before it. |
 | Export | The word Export, at the end of the toolbar. |
 | Lead | What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask. |
+| A machine restarted | {name}: the machine restarted, up since {date} {time} UTC |
+| A machine's hardware changed | {name}: hardware changed ({processor cores, processor threads, memory, disk size, graphics cards, WSL settings}) |
 
 ## Restart and new build words
 
@@ -5545,6 +5547,8 @@ A message is one or two short sentences in plain words. It names the thing, neve
 | Details | The note of the change as plain text, with no key name before it. |
 | Export | The word Export, at the end of the toolbar. |
 | Lead | What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask. |
+| A machine restarted | {name}: the machine restarted, up since {date} {time} UTC |
+| A machine's hardware changed | {name}: hardware changed ({processor cores, processor threads, memory, disk size, graphics cards, WSL settings}) |
 
 ## Restart and new build words
 

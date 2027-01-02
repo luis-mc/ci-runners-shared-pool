@@ -65,6 +65,10 @@ type Service struct {
 	// container that exited (OPS104); the wiring writes the audit row. nil
 	// drops the events. A failed call is tried again with the next report.
 	AutoStart func(ctx context.Context, machineID string, e AutoStartEvent) error
+	// Restarted is called when a report shows a newer boot than the last one
+	// (CRSP943); the wiring writes the audit row. nil drops it. A failed call
+	// is tried again with the next report.
+	Restarted func(ctx context.Context, machineID string, bootAt time.Time) error
 
 	mu        sync.Mutex
 	lastPrune time.Time
@@ -102,6 +106,11 @@ func (s *Service) Ingest(ctx context.Context, machineID string, r *agentv1.Healt
 		}
 		row.OOMTotal = o.GetTotalKills()
 	}
+	if at, ok := newBoot(prev.Report, r.GetBoot()); had && ok && s.Restarted != nil {
+		if err := s.Restarted(ctx, machineID, at); err != nil {
+			return err
+		}
+	}
 	if err := s.Store.PutMachineHealth(ctx, row); err != nil {
 		return err
 	}
@@ -124,6 +133,24 @@ func (s *Service) Ingest(ctx context.Context, machineID string, r *agentv1.Healt
 		return err
 	}
 	return s.prune(ctx, now)
+}
+
+// bootSlack is how far the boot time may move without a restart.
+const bootSlack = 2 * time.Minute
+
+// newBoot says whether the machine restarted since the report kept before. The
+// boot time must be later and the uptime shorter: Windows leaves sleep out of
+// its uptime and a clock can be set right, so the boot time alone can move.
+func newBoot(prevReport string, boot *agentv1.BootHealth) (time.Time, bool) {
+	var prev agentv1.HealthReport
+	if !boot.GetKnown() || (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal([]byte(prevReport), &prev) != nil {
+		return time.Time{}, false
+	}
+	p := prev.GetBoot()
+	if !p.GetKnown() || boot.GetLastBootUnixMs()-p.GetLastBootUnixMs() <= bootSlack.Milliseconds() || boot.GetUptimeSeconds() >= p.GetUptimeSeconds() {
+		return time.Time{}, false
+	}
+	return time.UnixMilli(boot.GetLastBootUnixMs()), true
 }
 
 // prune drops disk samples older than 24 hours, at most once an hour.

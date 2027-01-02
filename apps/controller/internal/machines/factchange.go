@@ -49,12 +49,37 @@ func factChanges(oldF Facts, oldB []Backend, newF Facts, newB []Backend) []strin
 	if oldF.OSVersion != newF.OSVersion || oldF.OSName != newF.OSName {
 		out = append(out, "system updated to "+strings.TrimSpace(newF.OSName+" "+newF.OSVersion))
 	}
-	if oldF.Cores != newF.Cores || oldF.Threads != newF.Threads || oldF.MemoryBytes != newF.MemoryBytes ||
-		oldF.DiskTotalBytes != newF.DiskTotalBytes || !reflect.DeepEqual(oldF.GPUs, newF.GPUs) || oldF.WSL != newF.WSL {
-		out = append(out, "hardware changed")
+	if hw := hardwareChanges(oldF, newF); len(hw) > 0 {
+		out = append(out, "hardware changed ("+strings.Join(hw, ", ")+")")
 	}
 	if oldF.HostName != newF.HostName && newF.HostName != "" {
 		out = append(out, fmt.Sprintf("computer name changed to %s", newF.HostName))
+	}
+	return out
+}
+
+// hardwareChanges names the hardware fields that differ. The memory a system
+// reports moves a little between boots (firmware and drivers keep a part), so a
+// change under one percent is not one (CRSP943).
+func hardwareChanges(oldF, newF Facts) []string {
+	var out []string
+	if oldF.Cores != newF.Cores {
+		out = append(out, "processor cores")
+	}
+	if oldF.Threads != newF.Threads {
+		out = append(out, "processor threads")
+	}
+	if d := oldF.MemoryBytes - newF.MemoryBytes; max(d, -d) > oldF.MemoryBytes/100 {
+		out = append(out, "memory")
+	}
+	if oldF.DiskTotalBytes != newF.DiskTotalBytes {
+		out = append(out, "disk size")
+	}
+	if !reflect.DeepEqual(oldF.GPUs, newF.GPUs) {
+		out = append(out, "graphics cards")
+	}
+	if oldF.WSL != newF.WSL {
+		out = append(out, "WSL settings")
 	}
 	return out
 }

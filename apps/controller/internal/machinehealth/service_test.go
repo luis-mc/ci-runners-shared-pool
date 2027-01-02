@@ -2,6 +2,7 @@ package machinehealth
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -307,5 +308,42 @@ func TestViewGitFromDistributionUsesThePackageManagerCandidate(t *testing.T) {
 	v = ingest(&agentv1.VersionHealth{GitVersion: "2.47.3"})
 	if !v.GitUpdateAvailable || v.GitFromDistribution || v.LatestGit != "2.52.0" {
 		t.Fatalf("upstream check: %+v", v)
+	}
+}
+
+// A report from a newer boot is one restart event with the boot time; a boot
+// time that moves while the uptime grows (sleep, a clock set right) is not.
+func TestRestartIsReportedOncePerBoot(t *testing.T) {
+	ctx := context.Background()
+	s, c, _ := newSvc(t)
+	var boots []time.Time
+	fail := true
+	s.Restarted = func(_ context.Context, _ string, at time.Time) error {
+		if fail {
+			fail = false
+			return errors.New("audit down")
+		}
+		boots = append(boots, at)
+		return nil
+	}
+	rep := func(boot time.Time, up time.Duration) *agentv1.HealthReport {
+		return &agentv1.HealthReport{Boot: &agentv1.BootHealth{Known: true, LastBootUnixMs: boot.UnixMilli(), UptimeSeconds: int64(up.Seconds())}}
+	}
+	first, second := c.t.Add(-time.Hour), c.t.Add(time.Minute)
+	for _, r := range []*agentv1.HealthReport{rep(first, time.Hour), rep(first.Add(30*time.Minute), time.Hour+time.Minute)} {
+		if err := s.Ingest(ctx, "m1", r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.Ingest(ctx, "m1", rep(second.Add(time.Hour), time.Minute)); err == nil {
+		t.Fatal("a failed event must fail the report, so it is tried again")
+	}
+	for _, up := range []time.Duration{time.Minute, 2 * time.Minute} {
+		if err := s.Ingest(ctx, "m1", rep(second.Add(time.Hour), up)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(boots) != 1 || !boots[0].Equal(second.Add(time.Hour)) {
+		t.Fatalf("boots %v", boots)
 	}
 }

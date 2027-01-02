@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"time"
@@ -48,7 +49,7 @@ func (c Config) newHealth() *health.Monitor {
 	}
 	cfg := health.Config{
 		Env: health.NewEnv(healthBase{sys}), Volumes: vols, GitHubURL: gh, AgentVersion: c.Version,
-		StateFile: filepath.Join(c.DataDir, "health-state.json"), PoolUse: c.PoolUse,
+		StateFile: c.healthStateFile(), PoolUse: c.PoolUse,
 		RunnerVersion: c.RunnerAppVersion, Git: NewGitProbe(sys, time.Now), GitOffer: NewGitOfferProbe(sys, time.Now),
 		Docker: func() (string, string) {
 			e := DetectEngine(sys)
@@ -58,10 +59,31 @@ func (c Config) newHealth() *health.Monitor {
 			return string(e.Kind), e.Version
 		},
 	}
-	if c.DataDir == "" {
-		cfg.StateFile = ""
-	}
 	return health.NewMonitor(cfg)
+}
+
+// healthStateFile is where the health checks keep the last boot they saw; ""
+// when the agent has no data folder.
+func (c Config) healthStateFile() string {
+	if c.DataDir == "" {
+		return ""
+	}
+	return filepath.Join(c.DataDir, "health-state.json")
+}
+
+// expectRestart marks the restart crsp is about to start, and returns what
+// takes the mark back (CRSP943).
+func (c Config) expectRestart() (undo func()) {
+	file := c.healthStateFile()
+	if file == "" {
+		return func() {}
+	}
+	env := health.NewEnv(healthBase{c.sys()})
+	if err := health.MarkExpectedRestart(env, file); err != nil {
+		slog.Warn("mark the restart as expected", "err", err)
+		return func() {}
+	}
+	return func() { _ = health.ClearExpectedRestart(env, file) }
 }
 
 func systemVolume(goos string) string {
