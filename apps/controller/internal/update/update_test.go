@@ -738,6 +738,8 @@ func TestAutoUpdateCancelsDrainAfterTheLimit(t *testing.T) {
 	if _, err := h.m.AutoCheck(context.Background()); err != nil || len(h.d.begun) != 2 {
 		t.Fatalf("%v begun=%v", err, h.d.begun)
 	}
+	// The second check starts its own drain: let it cancel and settle before the temp folder goes.
+	waitCancelledCount(t, h, 2)
 }
 
 // Machines R5.33: the automatic wait is the machine's drain timeout setting.
@@ -1034,13 +1036,17 @@ func TestAfterInstallRunsOnlyAfterASuccessfulMSIUpdate(t *testing.T) {
 }
 
 // waitCancelled waits, bounded, until the update has given up its drain.
-func waitCancelled(t *testing.T, h *harness) {
+func waitCancelled(t *testing.T, h *harness) { waitCancelledCount(t, h, 1) }
+
+// waitCancelledCount waits until the drain was cancelled n times and the update is idle again, so no
+// drain goroutine is still writing into the test's temp folder when the test ends.
+func waitCancelledCount(t *testing.T, h *harness, n int) {
 	t.Helper()
 	tick := time.NewTicker(5 * time.Millisecond)
 	defer tick.Stop()
 	limit := time.NewTimer(5 * time.Second)
 	defer limit.Stop()
-	for h.d.cancelCount() == 0 {
+	for h.d.cancelCount() < n {
 		select {
 		case <-tick.C:
 		case <-limit.C:
