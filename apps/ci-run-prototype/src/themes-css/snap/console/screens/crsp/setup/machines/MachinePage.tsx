@@ -11,15 +11,26 @@
 // The machine's actions (Restart the agent, Remove from the pool) are one menu on the title row. Every change saves at once and says
 // "Saved · Undo" (D770). The tab is in the address (`?tab=`, Overview when it is missing); the old tab names (budget, settings, disks,
 // actions, issues) land on the place that took over (`OLD_MACHINE_TABS`).
-import { Tabs } from '@snap/ui';
+import { Message, Tabs, TextLink } from '@snap/ui';
 import { useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { MachineDetail, type MachineParts } from '../../../machines/Machines';
 import { usePageCrumbs } from '../../common/crumbs';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
-import { MACHINE_TABS, OLD_MACHINE_TABS, machineSpotPath, machineTabPath, type MachineTab } from '../../common/paths';
+import {
+  MACHINE_TABS,
+  OLD_MACHINE_TABS,
+  machineSpotPath,
+  machineTabPath,
+  type MachineTab,
+} from '../../common/paths';
 import { MachineHead } from '../../../pool/machine/MachineHead';
-import { BudgetNowPane, MachineJobsPane, MachineNowPane, useJobsModel } from '../../../runnermodel/MachineJobsPane';
+import {
+  BudgetNowPane,
+  MachineJobsPane,
+  MachineNowPane,
+  useJobsModel,
+} from '../../../runnermodel/MachineJobsPane';
 import { machineStateOf } from '../../../pool/machine/MachineFacts';
 import { MODEL_WORDS, MACHINE_TAB_WORDS as W } from '../../../runnermodel/words';
 import { MachineShortFacts, useMachineOwn } from '../../common/machinePanes';
@@ -29,7 +40,9 @@ import { MachineIssues, useMachineIssues } from './MachineIssues';
 import { MachineEvents } from './MachineEvents';
 import { MachineShare } from './MachineShare';
 import { MachineWork } from './MachineWork';
-import { MachineDiskRow } from './MachineDiskRow';
+import { MachineDiskBlock, diskHold, useDiskUse } from './MachineDiskBlock';
+import { WslMemoryPane } from './WslMemoryPane';
+import { DISK_WORDS } from './words944';
 import { MachineFound } from './MachineFound';
 import { MachineAdvanced } from './MachineAdvanced';
 import { MachineComponents, componentsOf, wantedOf } from './MachineComponents';
@@ -52,7 +65,13 @@ export function MachinePage() {
   const old = OLD_MACHINE_TABS[query.get('tab') ?? ''];
   if (old?.to) return <Navigate to={old.to} replace />;
   if (old?.tab) return <Navigate to={machineTabPath(id, old.tab)} replace />;
-  if (old) return <Navigate to={old.spot ? machineSpotPath(id, old.spot) : `${MACHINES_PATH}/${id}`} replace />;
+  if (old)
+    return (
+      <Navigate
+        to={old.spot ? machineSpotPath(id, old.spot) : `${MACHINES_PATH}/${id}`}
+        replace
+      />
+    );
   return (
     <MachineDetail
       compose={(p) => (
@@ -69,7 +88,8 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
   // A Doctor link to a problem of this machine (`#problem-...`) opens the Issues tab.
   const { hash } = useLocation();
   const tab: MachineTab =
-    MACHINE_TABS.find((t) => t === query.get('tab')) ?? (hash.startsWith('#problem-') ? 'issues' : 'overview');
+    MACHINE_TABS.find((t) => t === query.get('tab')) ??
+    (hash.startsWith('#problem-') ? 'issues' : 'overview');
   // The jobs model is read again after a save that moves it (the share), so every pane that shows it follows.
   const [rev, setRev] = useState(0);
   const model = useJobsModel(id, rev);
@@ -79,6 +99,7 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
     p.reload();
   };
   const { own, h } = useMachineOwn(p.m);
+  const hold = diskHold(useDiskUse(p.m.id));
   const keptRunners = own.filter((r) => r.isolation === 'persistent' || r.keeps_state);
   const nowLines = {
     state: machineStateOf(p.m),
@@ -91,7 +112,10 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
               keptRunners.length,
               Math.max(
                 keptRunners.filter((r) => r.state === 'busy').length,
-                (['windows', 'macos'] as const).reduce((n, os) => n + (modelNow?.now[os]?.jobs ?? 0), 0),
+                (['windows', 'macos'] as const).reduce(
+                  (n, os) => n + (modelNow?.now[os]?.jobs ?? 0),
+                  0,
+                ),
               ),
             ),
           )
@@ -112,7 +136,12 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
         label={W.label}
         tabs={MACHINE_TABS.map((t) =>
           t === 'issues'
-            ? { id: t, label: issuesLabel(issues.count + missing.length), tone: issues.count + missing.length > 0 ? ('problem' as const) : undefined }
+            ? {
+                id: t,
+                label: issuesLabel(issues.count + missing.length),
+                tone:
+                  issues.count + missing.length > 0 ? ('problem' as const) : undefined,
+              }
             : { id: t, label: TAB_LABEL[t] },
         )}
         current={tab}
@@ -132,6 +161,13 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
         <>
           {p.notices}
           {p.recovery}
+          {hold ? (
+            <Message tone="needs-you" dismissible={false}>
+              {hold}{' '}
+              <TextLink to={machineTabPath(id, 'about')}>{DISK_WORDS.seeDisk}</TextLink>
+            </Message>
+          ) : null}
+          <WslMemoryPane machineId={p.m.id} />
           <MachineNowPane machineId={id} lines={nowLines} />
           <BudgetNowPane machineId={id} rev={rev} />
           <MachineJobsPane machineId={id} rev={rev} />
@@ -150,7 +186,7 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
         <>
           <MachineFound m={p.m} />
           <MachineShortFacts m={p.m} />
-          <MachineDiskRow health={h} os={p.m.os} />
+          <MachineDiskBlock machineId={p.m.id} health={h} />
         </>
       ) : null}
       {/* Activity: what happened, the uptime first and the events after it. */}
@@ -163,7 +199,9 @@ function MachineTabs({ id, p }: { id: string; p: MachineParts }) {
       {/* LOOK393 (D712): runners are made here: the list, Change size and Remove on a row, the Add form; Linux: a line, no form. */}
       {tab === 'runners' ? p.runners : null}
       {/* LOOK463 (D825): what the machine needs installed, and the way to have crsp set up what is missing. */}
-      {tab === 'components' ? <MachineComponents m={p.m} admin={admin} why={whyNot} /> : null}
+      {tab === 'components' ? (
+        <MachineComponents m={p.m} admin={admin} why={whyNot} />
+      ) : null}
       {tab === 'issues' ? (
         <MachineIssues
           issues={issues}
@@ -189,4 +227,3 @@ function MachineTrail({ name, children }: { name: string; children: ReactNode })
   ]);
   return <>{children}</>;
 }
-

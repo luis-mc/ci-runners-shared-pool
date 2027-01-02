@@ -22,6 +22,8 @@ import { useLoad } from '../../../api/hooks';
 import { OS_NAME, dockerBytes, skewWords, uptimeWords } from '../machineHealth';
 import { or } from './machineView';
 import { MODEL_WORDS } from '../../runnermodel/words';
+import { useDiskUse } from '../../crsp/setup/machines/MachineDiskBlock';
+import { VM_WORDS } from '../../crsp/setup/machines/words944';
 
 type Machine = Schemas['Machine'];
 type Health = Schemas['MachineHealth'];
@@ -314,20 +316,37 @@ const SHORT_FACTS = [
   'Runner app',
   'Power',
   'Sleep',
+  VM_WORDS.name,
+  VM_WORDS.lastBoot,
 ] as const;
 
 /** The short facts: only what is known (no `*`, no footnote), in a pane that never folds. */
 /** LOOK395: the short facts in three groups (Hardware, Software, Power); `Status` is the Now cluster's. */
 const FACT_GROUPS = [
-  { title: MODEL_WORDS.factsHardware, names: ['System', 'Hardware', 'CPUs', 'Memory'] },
+  {
+    title: MODEL_WORDS.factsHardware,
+    names: ['System', 'Hardware', 'CPUs', 'Memory', VM_WORDS.name],
+  },
   { title: MODEL_WORDS.factsSoftware, names: ['Agent', 'Controller', 'Runner app'] },
-  { title: MODEL_WORDS.factsPower, names: ['Power', 'Sleep'] },
+  { title: MODEL_WORDS.factsPower, names: ['Power', 'Sleep', VM_WORDS.lastBoot] },
 ] as const;
 
-export function MachineFactsShort({ m, health }: { m: Machine; health: Health | undefined }) {
+export function MachineFactsShort({
+  m,
+  health,
+}: {
+  m: Machine;
+  health: Health | undefined;
+}) {
   const items = factsOf(m, health, null)
     .filter((f) => (SHORT_FACTS as readonly string[]).includes(f.name))
     .filter((f) => f.value !== FACT_UNKNOWN);
+  const vm = useDiskUse(m.id)?.vm;
+  if (vm)
+    items.push({
+      name: VM_WORDS.name,
+      value: vm.vm ? VM_WORDS.yes(vm.host) : vm.wsl ? VM_WORDS.wsl : VM_WORDS.no,
+    });
   const total = budgetTotals(m);
   if (total.gb > 0) {
     const at = items.findIndex((f) => f.name === 'Hardware');
@@ -343,9 +362,21 @@ export function MachineFactsShort({ m, health }: { m: Machine; health: Health | 
           // LOOK454: the group title says Hardware and Power, so the row says what it is; the cores are the CPUs row.
           const own = items
             .filter((f) => (g.names as readonly string[]).includes(f.name))
+            .sort(
+              (a, b) =>
+                (g.names as readonly string[]).indexOf(a.name) -
+                (g.names as readonly string[]).indexOf(b.name),
+            )
             .map((f) =>
               f.name === 'Hardware'
-                ? { ...f, name: 'Processor', value: typeof f.value === 'string' ? f.value.replace(/,\s*\d+\s+cores?$/, '') : f.value }
+                ? {
+                    ...f,
+                    name: 'Processor',
+                    value:
+                      typeof f.value === 'string'
+                        ? f.value.replace(/,\s*\d+\s+cores?$/, '')
+                        : f.value,
+                  }
                 : f.name === 'Power'
                   ? { ...f, name: 'Source' }
                   : f,

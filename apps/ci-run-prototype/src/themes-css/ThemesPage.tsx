@@ -2,10 +2,23 @@
 // second of the recording, Restart, a named moment), then the Theme switcher (Layout, Colour scheme, CRT, the Theme's name),
 // then the console. The switcher writes root attributes only (`themeRoot.ts`). The clock is `sim.tsx`: `?t=`, `?pause=1`
 // and `?preset=` open it at a moment, as they did in the old prototype.
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button, SelectField, Tabs } from '@snap/ui';
 import { PRESETS, useSim } from '../sim';
-import { firstRunOn, firstRunWorld, leaveFirstRun, restartFirstRun } from './demo/proto/world';
+import {
+  setDiskState,
+  diskStateNow,
+  setWslState,
+  wslStateNow,
+  type DiskState,
+  type WslState,
+} from './demo/proto/machineDisk';
+import {
+  firstRunOn,
+  firstRunWorld,
+  leaveFirstRun,
+  restartFirstRun,
+} from './demo/proto/world';
 import {
   DEFAULT_SCHEME,
   THEME_LAYOUTS,
@@ -21,7 +34,15 @@ import {
 } from './themeRoot';
 
 /** The settings of the Review app that ride on every address as query params, beside the console's own (LOOK298). */
-const REVIEW_KEYS = ['layout', 'scheme', 'crt', 'preset', 'problem', 't', 'pause'] as const;
+const REVIEW_KEYS = [
+  'layout',
+  'scheme',
+  'crt',
+  'preset',
+  'problem',
+  't',
+  'pause',
+] as const;
 
 /**
  * LOOK298: the address is the console's own path (`/runs/8000003/jobs/9000041`), the Review settings are extra query
@@ -42,17 +63,24 @@ export function installRealPaths(): void {
     window.history.replaceState(window.history.state, '', here);
   }
   // LOOK416 (F1): a fresh install opens on its checklist, not on the overview of a pool that is not there yet.
-  if (here.searchParams.get('preset') === 'firstrun' && here.pathname === '/' && firstRunOn()) {
+  if (
+    here.searchParams.get('preset') === 'firstrun' &&
+    here.pathname === '/' &&
+    firstRunOn()
+  ) {
     const to = new URL('/setup', here.origin);
     here.searchParams.forEach((v, k) => to.searchParams.set(k, v));
     to.searchParams.set('wizard', '1');
     window.history.replaceState(window.history.state, '', to);
   }
-  const carry = (url: string | URL | null | undefined): string | URL | null | undefined => {
+  const carry = (
+    url: string | URL | null | undefined,
+  ): string | URL | null | undefined => {
     if (url === null || url === undefined) return url;
     const u = new URL(String(url), window.location.href);
     if (u.origin !== window.location.origin) return url;
-    if (REVIEW_KEYS.some((k) => u.searchParams.has(k) && k !== 't' && k !== 'pause')) return url;
+    if (REVIEW_KEYS.some((k) => u.searchParams.has(k) && k !== 't' && k !== 'pause'))
+      return url;
     const now = new URL(window.location.href);
     for (const k of REVIEW_KEYS) {
       const v = now.searchParams.get(k);
@@ -74,12 +102,33 @@ const SECTIONS = [
 ];
 
 /** The clock of the simulated pool, in the Review chrome: it is not part of the product screen. */
+const WSL_STATES = [
+  { value: 'none', label: 'No proposal' },
+  { value: 'proposed', label: 'Proposal waiting' },
+  { value: 'approved_waiting', label: 'Approved, waiting for idle' },
+  { value: 'applying', label: 'Applying' },
+  { value: 'done', label: 'Done' },
+  { value: 'failed', label: 'Failed and restored' },
+  { value: 'job_arrived', label: 'Job arrived, stopped' },
+  { value: 'expired', label: 'Approval expired' },
+  { value: 'dismissed', label: 'Not now' },
+];
+const DISK_STATES = [
+  { value: 'ok', label: 'Disk fine' },
+  { value: 'low', label: 'Disk low' },
+  { value: 'home_full', label: 'One work area full' },
+  { value: 'unknown', label: 'Disk not readable' },
+];
+
 function SimBar() {
+  const [, setPicked] = useState(0);
   const { t, paused, setPaused, restart, jump } = useSim();
   const first = firstRunOn();
   const here = first
     ? PRESETS.find((p) => p.id === 'firstrun')
-    : [...PRESETS].reverse().find((p) => p.id !== 'firstrun' && t >= p.t - 12 && t <= p.t + 40);
+    : [...PRESETS]
+        .reverse()
+        .find((p) => p.id !== 'firstrun' && t >= p.t - 12 && t <= p.t + 40);
   return (
     <div className="tc-sim" data-tc-sim>
       <Button kind="default" onPress={() => setPaused(!paused)}>
@@ -91,6 +140,24 @@ function SimBar() {
       <Button kind="default" onPress={restart}>
         Restart
       </Button>
+      <SelectField
+        label="WSL limit"
+        value={wslStateNow()}
+        choices={WSL_STATES}
+        onChange={(v) => {
+          setWslState(v as WslState);
+          setPicked((n) => n + 1);
+        }}
+      />
+      <SelectField
+        label="Disk"
+        value={diskStateNow()}
+        choices={DISK_STATES}
+        onChange={(v) => {
+          setDiskState(v as DiskState);
+          setPicked((n) => n + 1);
+        }}
+      />
       <SelectField
         label="Moment"
         value={here?.id ?? ''}
