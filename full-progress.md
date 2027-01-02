@@ -56,6 +56,11 @@ gantt
 | <sub>Ci</sub> | <sub>19:00</sub> | <sub>19:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>19:25</sub> | <sub>19:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP942`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP943`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+
 </details>
 
 ### RELEASE-207 — disk home, cache service
@@ -163,7 +168,7 @@ gantt
 
 </details>
 
-## Built, not released (10)
+## Built, not released (8)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -173,8 +178,6 @@ gantt
 | <sub>`CRSP861`</sub> | <sub>Jobs with services: containers fail in the pool (no docker)</sub> | <sub>30 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP922`</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
 | <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP942`</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP943`</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP946`</sub> | <sub>Prune old release images on machines</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP947`</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`CRSP969`</sub> | <sub>Health: size per Docker volume in the machine report</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
