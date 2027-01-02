@@ -15,6 +15,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/sys"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry"
 )
 
 // Ensure image (registry R5.13 to R5.20): the order is the local engine, then
@@ -118,6 +119,13 @@ const (
 	pushedText    = "Pushed the image to the registry staging"
 	pullFailOpen  = "The pull from the registry failed ("
 	pullFailClose = "); building the image here instead"
+	pushSkipText  = "The image is not pushed to the registry: "
+	// The reasons of a skipped push.
+	skipNoRegistry = "the controller has no image registry"
+	skipRebuild    = "a rebuild asked on this machine is not pushed"
+	skipNoDetails  = "this machine has no key details for it"
+	skipNoName     = "the controller gave no name to push to"
+	skipHeld       = "the registry already holds this key"
 )
 
 // waitingLine is the job log line of a wait: WaitingText and the time waited.
@@ -195,6 +203,7 @@ func (b *Backend) registryRequest(spec backend.ImageSpec) RegistryRequest {
 	if r.Arch == "" {
 		r.Arch = "amd64"
 	}
+	r.Arch = registry.OCIArch(r.Arch)
 	return r
 }
 

@@ -13,6 +13,7 @@ import (
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/registry/builds"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 )
@@ -38,8 +39,14 @@ func ImageTag(key string) string { return ImageRepo + ":" + key }
 
 // KeyFor is the image key of a spec on this machine: the base, the layers and
 // the pinned versions, the hash of the build files and the arch (runners
-// R5.33, IMG6).
+// R5.33, IMG6). With a pinned base digest it is the registry's key of the same
+// things (registry R5.21), so one key names the image everywhere.
 func (b *Backend) KeyFor(spec backend.ImageSpec) string {
+	if in, ok := b.keyInput(spec); ok {
+		if k, err := registry.ComputeKey(in); err == nil {
+			return k.String()
+		}
+	}
 	return runners.ImageKey(runners.ImageKeyInput{Base: b.cfg.BaseName, Layers: spec.Layers, Pins: b.cfg.Pins, Extras: spec.Extras,
 		Build: b.buildHash, Arch: normArch(spec.Arch)})
 }
@@ -69,12 +76,24 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 	// not answer is waited for; the build is only for a clear "not found".
 	// A rebuild the owner asked for builds here, without the registry copy.
 	var stage *agentv1.EnsureImageAnswer
+	// skipped says why a built image will not be pushed; it is logged.
+	skipped := skipNoRegistry
+	switch {
+	case ctl == nil:
+	case force:
+		skipped = skipRebuild
+	case req.KeyInputJSON == "":
+		skipped = skipNoDetails
+	default:
+		skipped = skipNoName
+	}
 	if ctl != nil && !force {
 		ans, err := b.ask(ctx, ctl, req)
 		if err != nil {
 			return backend.ImageRef{}, err
 		}
 		if ans.GetOutcome() == agentv1.EnsureImageAnswer_OUTCOME_FOUND {
+			skipped = skipHeld
 			perr := b.pull(ctx, ctl, req, ans, tag)
 			if perr == nil {
 				if mb, ok, err := b.imageSize(ctx, tag); err == nil && ok {
@@ -147,6 +166,7 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 	if v := strings.TrimPrefix(strings.TrimSpace(ProductVersion), "v"); v != "" && v != "dev" {
 		labels = append(labels, "--label", LabelVersion+"="+v)
 	}
+	labels = append(labels, b.registryLabels(spec, key)...)
 	args := append([]string{"build", "-t", finalTag}, labels...)
 	// The release publishes the base image (IMG9, D218): pull it and build only
 	// the layers on top. A missing image or a failed pull builds the base here.
@@ -185,6 +205,9 @@ func (b *Backend) PrepareImage(ctx context.Context, spec backend.ImageSpec) (bac
 		if stage != nil {
 			b.pushAsync(ctx, ctl, req, stage, tag, b.now().Sub(buildStart))
 		}
+	}
+	if stage == nil {
+		b.log("push image", pushSkipText+skipped)
 	}
 	return backend.ImageRef{ID: tag, SizeMB: mb}, nil
 }

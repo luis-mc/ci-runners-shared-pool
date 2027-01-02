@@ -79,7 +79,7 @@ export function ScansTab() {
               ]}
             />
             {list.items.length === 0 ? (
-              <Empty title="No images yet. Builds are not pushed to the registry yet, so each machine keeps the images it builds." />
+              <Empty title="No images yet. A machine pushes an image here when it builds a new one." />
             ) : (
               <Table
                 caption="Scans"
