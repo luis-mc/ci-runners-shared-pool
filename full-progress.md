@@ -47,7 +47,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP939`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Fix flaky update test: TempDir cleanup not empty</sub> | <sub>02 Jan ~12:20</sub> | <sub>CI 3 workflows: 1 failed, 1 running, 1 queued</sub> |
+| <sub>`CRSP939`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Fix flaky update test: TempDir cleanup not empty</sub> | <sub>02 Jan ~12:20</sub> | <sub>CI 3 workflows: 1 failed, 2 running</sub> |
 
 </details>
 
