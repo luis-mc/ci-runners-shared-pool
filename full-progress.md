@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 02:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 02:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -61,7 +61,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS149`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Windows jobs fail at git.exe: AssignProcessToJobObject (50)</sub> | <sub>02 Jan ~02:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`OPS149`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Windows jobs fail at git.exe: AssignProcessToJobObject (50)</sub> | <sub>02 Jan ~03:50</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
@@ -132,7 +132,7 @@ gantt
 | <sub>`CRSP935`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner page: merge Overview and About into one screen; size wording</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
 | <sub>`CRSP936`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Repositories: TURN OFF and opt-out for every repo using the pool</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
 | <sub>`CRSP937`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Components: Git update on Debian shows the real error</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
-| <sub>`OPS150`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A runner for a cancelled job must not hold a slot or show in use</sub> | <sub>02 Jan ~04:30</sub> | <sub>—</sub> |
+| <sub>`OPS150`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A runner for a cancelled job must not hold a slot or show in use</sub> | <sub>02 Jan ~04:30</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 
 </details>
 
