@@ -21228,9 +21228,17 @@ components:
         known: { type: boolean }
         count: { type: integer, description: 'How many starts the medians read.' }
         median_ms: { type: integer, format: int64 }
-        target_ms: { type: integer, format: int64, description: 'The aim for the median total (90 s).' }
+        target_ms:
+          {
+            type: integer,
+            format: int64,
+            description: 'The aim for the median total (90 s).',
+          }
         slowest:
-          { type: string, description: 'The stage with the largest median: disk, create, fence, boot or guest. Empty with no starts.' }
+          {
+            type: string,
+            description: 'The stage with the largest median: disk, create, fence, boot or guest. Empty with no starts.',
+          }
         stages:
           type: array
           description: The median of each stage, in start order.
@@ -21250,8 +21258,17 @@ components:
       required: [job, total_ms, stages]
       properties:
         job: { type: string, description: 'The runner the VM was made for.' }
-        repository: { type: string, description: 'The repository the job was for; absent when the start did not know it.' }
-        at: { type: string, format: date-time, description: 'When the start was made; absent when unknown.' }
+        repository:
+          {
+            type: string,
+            description: 'The repository the job was for; absent when the start did not know it.',
+          }
+        at:
+          {
+            type: string,
+            format: date-time,
+            description: 'When the start was made; absent when unknown.',
+          }
         total_ms: { type: integer, format: int64 }
         stages:
           type: array
