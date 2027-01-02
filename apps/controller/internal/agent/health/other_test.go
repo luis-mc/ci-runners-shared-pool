@@ -1,10 +1,10 @@
 package health
 
 import (
-	"slices"
-	"fmt"
 	"context"
 	"errors"
+	"fmt"
+	"slices"
 	"testing"
 	"time"
 )
@@ -327,8 +327,10 @@ func TestMonitorOneVolumePerFilesystem(t *testing.T) {
 		f.disks[p] = [2]int64{100, 40}
 	}
 	m := NewMonitor(Config{Env: f, Sync: true,
-		Volumes:    []Volume{{"system", "/"}, {"data_dir", "/data"}, {"docker", "/var/lib/docker"}, {"docker", "/missing"}, {"runner_work", "/work"}, {"runner_work", "/work2"}},
-		Filesystem: func(p string) string { return map[string]string{"/": "a", "/data": "a", "/var/lib/docker": "a", "/work": "b", "/work2": "b"}[p] }})
+		Volumes: []Volume{{"system", "/"}, {"data_dir", "/data"}, {"docker", "/var/lib/docker"}, {"docker", "/missing"}, {"runner_work", "/work"}, {"runner_work", "/work2"}},
+		Filesystem: func(p string) string {
+			return map[string]string{"/": "a", "/data": "a", "/var/lib/docker": "a", "/work": "b", "/work2": "b"}[p]
+		}})
 	var got []string
 	for _, v := range m.Collect(context.Background()).Volumes {
 		got = append(got, fmt.Sprintf("%s %s %v %v", v.Role, v.Path, v.Known, v.OtherRoles))
