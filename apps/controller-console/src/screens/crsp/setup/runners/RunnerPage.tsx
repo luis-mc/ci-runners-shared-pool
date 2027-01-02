@@ -31,7 +31,7 @@ import {
   useProblemCount,
 } from '../../../doctor/ElementProblems';
 import type { Finding } from '../../../doctor/fixClient';
-import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
+import { OS_WORD, kindWord } from '../../../runners/kinds';
 import { LARGEST_JOB, SIZE_WORD, type SizeName } from '../../../runnermodel/words';
 import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
 import { isolationText, runnerStatus } from '../../../runners/Runners';
@@ -116,9 +116,11 @@ function RunnerBodyView({
   const tab =
     tabIds.find((t) => t === query.get('tab')) ??
     (hash.startsWith('#problem-') ? 'issues' : 'overview');
-  // CRSP935: the facts once. System and Runs as are in the lead under the name and in the labels, so they are not rows.
+  // CRSP935: the facts once. System is in the labels, so it is not a row; Runs as is a row only for an Ephemeral VM.
   const facts: FactItem[] = [
     { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
+    // CRSP928 (D296) with CRSP935: the labels say ephemeral but not "a virtual machine", so that one kind word keeps its row.
+    ...(kindWord(r) === 'Ephemeral VM' ? [{ name: 'Runs as', value: kindWord(r) }] : []),
     ...(r.size_class
       ? [
           {
@@ -146,10 +148,7 @@ function RunnerBodyView({
   ];
   return (
     <>
-      <PageHeader
-        title={r.name}
-        lead={`${SYSTEM(r)}, ${KIND_NAMES[r.kind].toLowerCase()}.`}
-      />
+      <PageHeader title={r.name} lead={`${SYSTEM(r)}, ${kindWord(r).toLowerCase()}.`} />
       <Tabs
         label={W.sections}
         tabs={tabIds.map((t) =>

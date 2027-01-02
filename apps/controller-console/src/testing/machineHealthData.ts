@@ -138,3 +138,32 @@ export function machineStats(
     ...over,
   };
 }
+
+/** CRSP928: the start times of Windows VM jobs a machine reports (runners R5.161). `count` starts, median 1 min 12 s. */
+export function vmStart(
+  over: Partial<Schemas['HealthVmStart']> = {},
+): Schemas['HealthVmStart'] {
+  const order = ['disk', 'create', 'fence', 'boot', 'guest'] as const;
+  const secs = [6, 4, 2, 38, 22];
+  const stages = order.map((name, i) => ({ name, ms: secs[i]! * 1000 }));
+  const one = (job: string, repo: string, at: string) => ({
+    job,
+    repository: repo,
+    at,
+    total_ms: 72_000,
+    stages,
+  });
+  return {
+    known: true,
+    count: 50,
+    median_ms: 72_000,
+    target_ms: 90_000,
+    slowest: 'boot',
+    stages,
+    recent: [
+      one('vm-9', 'luis-mc/padevia', '2026-12-30T07:28:00Z'),
+      one('vm-9', 'luis-mc/lan-link', '2026-12-30T06:53:00Z'),
+    ],
+    ...over,
+  };
+}

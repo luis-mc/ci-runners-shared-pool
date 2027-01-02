@@ -124,7 +124,7 @@ func TestStartTime(t *testing.T) {
 		t.Fatal("median 20 s is over 15 s")
 	}
 	if WithinStartBudget(fast[:5], ContainerStartBudget) {
-		t.Fatal("needs 20 starts")
+		t.Fatal("needs 10 starts")
 	}
 	if StartMedian([]time.Duration{4 * time.Second, 2 * time.Second}) != 3*time.Second {
 		t.Fatal("even median")

@@ -5234,7 +5234,7 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
 | Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
 | Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
-| Runner page, facts (CRSP935) | One grid on Overview: "State", "Largest job", "Labels (runs-on)", "Isolation", "Backend", "Machine", "Registered", "Runner version", "GitHub runner ID". No "System" and no "Runs as": the labels say them. No About tab. |
+| Runner page, facts (CRSP935) | One grid on Overview: "State", "Largest job", "Labels (runs-on)", "Isolation", "Backend", "Machine", "Registered", "Runner version", "GitHub runner ID". No "System" row: the labels say it. "Runs as" only for "Ephemeral VM". No About tab. |
 | Machine Runners tab, job limit (CRSP935) | Column "Job limit" with "Small", "Medium" or "Large" ("not set" when none). The line above the table: "One job can use up to {n} CPUs, {n} GB of the machine's shared CI budget. Nothing is reserved for a runner." With several sizes: "One job can use up to 2 CPUs, 4 GB (Small), 4 CPUs, 8 GB (Medium) of the machine's shared CI budget. Nothing is reserved for a runner." |
 
 ## Machine page, one share and no Save (LOOK413, ported by LOOK430)
@@ -10651,7 +10651,7 @@ Owner D819 (17 Dec), #415, #416. Setup > Pool gets the tab *Job sizes* at `/pool
 | Repository page, Overview | The setup steps are on the Overview under the sentence of the state. A done step is one line with no "Show" fold. The one next step is the one button of the page: "Turn on the pool" is not repeated in the step list. |
 | Runner page, tabs | Overview; Settings; About; Issues. Issues is last and its label has the count ("Issues 0" with none). An ephemeral runner has no Settings tab. The row of tabs is named "Runner sections". |
 | Runner page, Issues | Pane "Runner issues". Empty: "This runner has no issue." |
-| Runner page, facts (CRSP935) | One grid on Overview: "State", "Largest job", "Labels (runs-on)", "Isolation", "Backend", "Machine", "Registered", "Runner version", "GitHub runner ID". No "System" and no "Runs as": the labels say them. No About tab. |
+| Runner page, facts (CRSP935) | One grid on Overview: "State", "Largest job", "Labels (runs-on)", "Isolation", "Backend", "Machine", "Registered", "Runner version", "GitHub runner ID". No "System" row: the labels say it. "Runs as" only for "Ephemeral VM". No About tab. |
 
 ## Machine page, one share and no Save (LOOK413, ported by LOOK430)
 
@@ -10929,3 +10929,24 @@ Words of the Doctor row `machine.engine` and of the Dependencies and machine lin
 | Doctor row, Why | Container runners cannot start here until WSL answers. crsp waits and restarts nothing by itself. |
 | Doctor row, Fix it (by hand, admin, no button) | Restart the WSL service: open PowerShell as administrator, run the line below, then run the check again. Code: Restart-Service WSLService |
 | Doctor row, steps by hand (Windows) | 1. Open PowerShell as administrator. 2. Run the line below. It restarts the WSL service. Do not use wsl --shutdown: it hangs while WSL is stuck. 3. Check it worked with wsl --status in the same PowerShell. |
+
+## Start time on the machine page, CRSP928
+
+Words of the pane *Start time* on the Overview of a machine that starts Windows virtual-machine jobs (runners R5.161, owner decisions D292 to D296). It is built of shared parts (Pane, FactGrid, MeterList with LevelBar, Table, Message, Status); it has no button, because the cause is the image, the disk or the machine. The part names are the Doctor's (`machine.vm.start`). `{n}` is a count, `{part}` a part name in lower case.
+
+| Where | Words |
+|---|---|
+| Pane title | Start time |
+| Lead | Each Windows job starts its own virtual machine. This is where that wait goes. |
+| Facts | Usual start; Aim; Against the aim; Longest part; Read from |
+| Usual start value | {time} |
+| Against the aim value | Within the aim / Over the aim |
+| Read from value | the last {n} starts on this machine (the last 1 start on this machine) |
+| Parts, in start order | Making the job disk; Creating the VM; Closing the network; Booting Windows; Waiting for the runner service in the VM |
+| Bars title | Where the start time goes |
+| Note, fewer than 10 starts | Only {n} starts so far. The usual time firms up from 10 starts. (Only 1 start so far.) |
+| Note, over the aim | Windows jobs start slower than the aim. The longest part is {part}. The cause is the image, the disk or this machine, so there is nothing to press here. |
+| No start yet | No Windows job has started a virtual machine on this machine yet. The times show here after the first one. |
+| Table title | Latest starts |
+| Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
+| Runner kind of a Hyper-V runner | Ephemeral VM |

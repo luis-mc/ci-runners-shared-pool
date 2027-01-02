@@ -195,3 +195,28 @@ describe('Runner page', () => {
     expect(within(actions).getByRole('button', { name: 'Remove' })).toBeTruthy();
   });
 });
+
+// CRSP928 (D296): a Windows VM runner is a fresh virtual machine for every job.
+describe('Runner page kind word', () => {
+  it('reads Ephemeral VM on a Hyper-V runner and Ephemeral on a container runner', async () => {
+    renderApp(
+      withRunner({
+        kind: 'ephemeral',
+        backend: 'hyperv',
+        isolation: 'vm',
+        os: 'windows',
+      }),
+      '/pool/runners/r1',
+    );
+    expect(await screen.findByText('Ephemeral VM')).toBeTruthy();
+    cleanup();
+    renderApp(
+      withRunner({ kind: 'ephemeral', backend: 'docker', isolation: 'container' }),
+      '/pool/runners/r1',
+    );
+    await screen.findByRole('heading', { level: 1, name: 'crsp-linux-1' });
+    expect(screen.queryByText('Ephemeral VM')).toBeNull();
+    // CRSP935: a container runner has no Runs as row; its labels say ephemeral.
+    expect(screen.queryByText('Runs as')).toBeNull();
+  });
+});
