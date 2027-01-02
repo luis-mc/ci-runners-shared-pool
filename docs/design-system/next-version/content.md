@@ -11018,3 +11018,22 @@ The words of the disk finding in the Doctor (machines R5.75, R5.158). One filesy
 | Remove old job folders in the runner work folder on {path}. | Fix text for a filesystem with runner work and no Docker. |
 | Remove files you no longer need on {path}, such as old downloads and logs. | Fix text otherwise. |
 | Or add disk. Jobs stop when it is full. | The end of each fix text. |
+## Pool supervisor and kernel log, CRSP965
+
+Two Doctor rows (`machine.pool.supervisor`, `machine.kernel.lockup`). No button: both need a moment when no job runs, which the user picks. `{machine}` is a machine name, `{n}` a count.
+
+| Where | Words |
+|---|---|
+| Check names | Pool supervisor is working; No kernel lockups |
+| Supervisor, fine | The pool supervisor on {machine} is working |
+| Supervisor, title | The pool supervisor on {machine} has stopped working |
+| Supervisor, Saw | Its last round was {n} minutes ago. It does one every few seconds. |
+| Supervisor, Why | Runners that end are not started again, and new or removed runners are not seen. |
+| Supervisor, Fix it (Windows) | Restart the pool when no job runs: docker restart crsp-persistent-pool. If the kernel log shows soft lockups, update WSL with wsl --update when no job runs. |
+| Supervisor, Fix it (Linux) | Restart the pool when no job runs: docker restart crsp-persistent-pool. |
+| Lockup, fine | No kernel lockups on {machine} |
+| Lockup, title | The kernel of {machine} locked up under a crsp process |
+| Lockup, Saw | The last line of the kernel log about it, as it is. |
+| Lockup, Why | A process caught in it never returns, so a runner or its job can stand still. |
+| Lockup, Fix it (Windows) | Update WSL with wsl --update when no job runs, then restart the pool. |
+| Lockup, Fix it (Linux) | Update the kernel of this machine when no job runs, then restart it. |

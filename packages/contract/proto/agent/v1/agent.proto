@@ -1051,6 +1051,20 @@ message MachineReport {
   GitRunnerReport git_runner = 26;
   // How long the start stages of Windows VM jobs took on this machine (CRSP901). Unset by an older agent or a machine with no VM jobs.
   VmStartReport vm_start = 27;
+  // The persistent pool's supervisor (CRSP965). Unset by an older agent, or with no running pool.
+  PoolSupervisorReport pool_supervisor = 28;
+  // The soft lockups in the kernel log of this machine (CRSP965). Unset when the log is not readable.
+  KernelLogReport kernel_log = 29;
+}
+
+// PoolSupervisorReport is how long ago the pool supervisor did its last round.
+message PoolSupervisorReport {
+  int64 beat_age_seconds = 1;
+}
+
+// KernelLogReport is the soft-lockup lines of the kernel log that name a process crsp's pool runs.
+message KernelLogReport {
+  repeated string soft_lockups = 1;
 }
 
 // GitRunnerReport is what the agent read by running git as the account of a
