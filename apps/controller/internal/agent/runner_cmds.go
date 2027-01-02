@@ -88,6 +88,11 @@ func (l *link) runnerCmd(ctx context.Context, msg *agentv1.SessionResponse) {
 			}
 			l.answerAside(a.GetCommandId(), a.GetRunner().GetRunnerId(), true, "done", h.Ref, h.SetAside, nil)
 		}()
+	case *agentv1.SessionResponse_ConfirmCacheTrust:
+		c := m.ConfirmCacheTrust
+		if t, ok := run.(runners.CacheConfirmer); ok {
+			go func() { _ = t.ConfirmCacheTrust(ctx, "", c.GetRunnerName(), c.GetOwnCode()) }()
+		}
 	case *agentv1.SessionResponse_StopRunner:
 		s := m.StopRunner
 		go func() {

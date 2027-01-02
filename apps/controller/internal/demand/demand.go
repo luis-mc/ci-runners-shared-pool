@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/cachetrust"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobneed"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
@@ -84,6 +85,12 @@ type Env interface {
 	Repo(ctx context.Context, fullName string) (Repo, bool, error)
 	// Hosts lists the machines that may start container runners now.
 	Hosts(ctx context.Context) ([]Host, error)
+}
+
+// cacheConfirmer is the part of the runners service that tells a machine's
+// cache service whose code a runner runs.
+type cacheConfirmer interface {
+	ConfirmCacheTrust(ctx context.Context, runnerID string, own bool) error
 }
 
 // Runners is the part of the runners service the loop uses.
@@ -241,6 +248,8 @@ type startedRunner struct {
 	// no longer queued) before the runner took it. The runner is removed at once
 	// and stops counting against the slots after orphanGrace (OPS150).
 	orphanAt time.Time
+	// confirmed: the cache service was told whose code its job runs.
+	confirmed bool
 }
 
 // orphanGrace is how long a runner whose job ended may still count against the
@@ -358,6 +367,18 @@ func (l *Loop) Observe(ctx context.Context, j github.Job) {
 		delete(l.blocked, j.ID)
 		delete(l.attempts, j.ID)
 	}
+	// The runner that took a job tells the machine's cache service whose code
+	// runs in it (CRSP971). A webhook does not know the fork flag yet.
+	var confirm string
+	if j.Status == "in_progress" && !j.Partial && strings.HasPrefix(j.RunnerName, RunnerPrefix) {
+		for id, st := range l.started {
+			if st.name == j.RunnerName && !st.confirmed && st.id != "" {
+				st.confirmed = true
+				l.started[id] = st
+				confirm = st.id
+			}
+		}
+	}
 	var finish []startedRunner
 	if j.Status == "completed" && strings.HasPrefix(j.RunnerName, RunnerPrefix) {
 		// The runner of this job is spent. A runner takes whichever queued
@@ -387,6 +408,12 @@ func (l *Loop) Observe(ctx context.Context, j github.Job) {
 		}
 	}
 	l.mu.Unlock()
+	if c, ok := l.Runners.(cacheConfirmer); ok && confirm != "" {
+		own := cachetrust.OwnCode(cachetrust.Facts{Event: j.Event, FromFork: j.FromFork, Partial: j.Partial})
+		if err := c.ConfirmCacheTrust(ctx, confirm, own); err != nil {
+			l.Logger.Warn("tell the cache service about a job", "job", j.ID, "err", err)
+		}
+	}
 	l.releaseOrphans(ctx, orphans)
 	if j.Status == "completed" {
 		// The job ended: the failed rows of its tries go (OPS89).

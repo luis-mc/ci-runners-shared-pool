@@ -86,6 +86,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		return 0
 	}
+	if len(args) > 1 && args[0] == "cache" && (args[1] == "serve" || args[1] == "ping") {
+		// Hidden: the cache service of a machine and its health check, run inside the crsp-cache container (CRSP971).
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		return runCacheCmd(ctx, args[1:], stderr)
+	}
 	if len(args) > 0 && args[0] == "update-helper" {
 		// The detached install helper (internal/update); it outlives the service it restarts.
 		return update.RunHelper(context.Background(), args[1:], stderr)
