@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 00:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 00:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -40,14 +40,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**02 Jan ~01:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~1 h more, join 30 min, CI 40 min</sub> |
 
-**RELEASE-198 CI as of 00:31 UTC** · CI 5 workflows: 3 running, 2 passed
+**RELEASE-198 CI as of 00:32 UTC** · CI 5 workflows: 3 running, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>elapsed 1m 04s</sub> | <sub>[CI run 53223143288 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143288 "CI run 53223143288 · pull request on CRSP927-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>elapsed 2m 04s</sub> | <sub>[CI run 53223143288 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143288 "CI run 53223143288 · pull request on CRSP927-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>in 44s</sub> | <sub>[dev-standards run 53223143164 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143164 "dev-standards run 53223143164 · pull request on CRSP927-integration")</sub> |
-| <sub>Installer</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>elapsed 1m 04s</sub> | <sub>[Installer run 53223143297 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143297 "Installer run 53223143297 · pull request on CRSP927-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>elapsed 1m 04s</sub> | <sub>[Tray smoke run 53223143082 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143082 "Tray smoke run 53223143082 · pull request on CRSP927-integration")</sub> |
+| <sub>Installer</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>elapsed 2m 04s</sub> | <sub>[Installer run 53223143297 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143297 "Installer run 53223143297 · pull request on CRSP927-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>elapsed 2m 04s</sub> | <sub>[Tray smoke run 53223143082 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143082 "Tray smoke run 53223143082 · pull request on CRSP927-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>00:29 UTC</sub> | <sub>in 1m 08s</sub> | <sub>[website run 53223143163 · pull request on CRSP927-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53223143163 "website run 53223143163 · pull request on CRSP927-integration")</sub> |
 
 | Phase | Start | End | State |
