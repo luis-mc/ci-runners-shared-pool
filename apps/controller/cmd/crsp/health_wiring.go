@@ -107,9 +107,12 @@ func doctorHealth(v machinehealth.View) doctor.MachineHealth {
 		return h
 	}
 	for _, d := range v.Disks {
-		h.Disks = append(h.Disks, doctor.DiskHealth{Role: d.Role, Path: d.Path, Known: d.Known, FreePct: d.FreePct, FreeBytes: d.Free, DaysUntilFull: d.DaysUntilFull})
+		h.Disks = append(h.Disks, doctor.DiskHealth{Role: d.Role, OtherRoles: d.OtherRoles, Path: d.Path, Known: d.Known, FreePct: d.FreePct, FreeBytes: d.Free, DaysUntilFull: d.DaysUntilFull})
 	}
 	r := v.Report
+	if d := r.GetDockerUse(); d.GetKnown() {
+		h.Docker = &doctor.DockerHolds{ImagesBytes: d.GetImagesBytes(), BuildCacheBytes: d.GetBuildCacheBytes(), VolumesBytes: d.GetVolumesBytes()}
+	}
 	u := r.GetUpdates()
 	h.RestartPending, h.RestartMayHitJobs, h.RestartReasons = u.GetKnown() && u.GetRestartPending(), v.RestartMayHitJobs, u.GetRestartReasons()
 	p := r.GetPower()

@@ -235,6 +235,22 @@ type dnsContainer interface {
 
 var _ agent.ContainerDNSRunner = containerRunners{}
 
+// supervisorContainer is the container backend's way to read the pool supervisor's beat (CRSP965).
+type supervisorContainer interface {
+	SupervisorBeatAge(ctx context.Context) (time.Duration, bool, error)
+}
+
+var _ agent.SupervisorRunner = containerRunners{}
+
+// SupervisorBeatAge implements agent.SupervisorRunner.
+func (c containerRunners) SupervisorBeatAge(ctx context.Context) (time.Duration, bool, error) {
+	p, ok := c.b.(supervisorContainer)
+	if !ok {
+		return 0, false, nil
+	}
+	return p.SupervisorBeatAge(ctx)
+}
+
 // PoolsDNS implements agent.ContainerDNSRunner.
 func (c containerRunners) PoolsDNS(ctx context.Context) ([]container.PoolDNS, error) {
 	p, ok := c.b.(dnsContainer)

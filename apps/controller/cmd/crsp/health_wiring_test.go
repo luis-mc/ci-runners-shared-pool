@@ -15,7 +15,7 @@ func TestDoctorHealthMapping(t *testing.T) {
 	}
 	days := 1.5
 	v := machinehealth.View{MachineID: "m", Reported: true, AgentOutOfDate: true, RestartMayHitJobs: true, OOMRecent: true,
-		Disks: []machinehealth.Disk{{Role: "system", Path: "/", Known: true, FreePct: 8, DaysUntilFull: &days}},
+		Disks: []machinehealth.Disk{{OtherRoles: []string{"docker"}, Role: "system", Path: "/", Known: true, FreePct: 8, DaysUntilFull: &days}},
 		Report: &agentv1.HealthReport{
 			Updates:      &agentv1.UpdateHealth{Known: true, RestartPending: true},
 			Power:        &agentv1.PowerHealth{SourceKnown: true, OnBattery: true},
@@ -26,7 +26,7 @@ func TestDoctorHealthMapping(t *testing.T) {
 	if !h.Reported || !h.RestartPending || !h.RestartMayHitJobs || !h.BatteryKnown || !h.OnBattery || h.SkewSeconds != -40 || !h.AgentOutOfDate || !h.OOMRecent {
 		t.Fatalf("%+v", h)
 	}
-	if h.ThrottleKnown || h.SleepKnown || len(h.Disks) != 1 || *h.Disks[0].DaysUntilFull != 1.5 {
+	if h.ThrottleKnown || h.SleepKnown || len(h.Disks) != 1 || len(h.Disks[0].OtherRoles) != 1 || *h.Disks[0].DaysUntilFull != 1.5 {
 		t.Fatalf("unknown values must stay unknown: %+v", h)
 	}
 }

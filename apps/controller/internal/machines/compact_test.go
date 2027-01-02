@@ -46,7 +46,7 @@ func runCompactCases(t *testing.T, cases []compactCase) {
 // caches R5.51 to R5.54: the decision, one reason at a time. Gates: setting, state, report, rights.
 func TestDecideCompactGates(t *testing.T) {
 	runCompactCases(t, []compactCase{
-		{"all conditions met", func(*machines.CompactInput) {}, machines.CompactRun},
+		{"all conditions met: Windows waits for the owner", func(*machines.CompactInput) {}, machines.CompactSkipApproval},
 		{"off by the user", func(in *machines.CompactInput) { in.Settings.CompactMode = machines.CompactOff }, machines.CompactSkipOff},
 		{"windows without a disk file is off by default", func(in *machines.CompactInput) { in.Disk.Present = false }, machines.CompactSkipOff},
 		{"linux is off by default", func(in *machines.CompactInput) { in.OS = "linux" }, machines.CompactSkipOff},
@@ -65,13 +65,16 @@ func TestDecideCompactThreshold(t *testing.T) {
 		{"below the default 30 GiB", func(in *machines.CompactInput) { in.Disk.FileBytes = 100 * gib }, machines.CompactSkipBelow},
 		{"threshold set by the user", func(in *machines.CompactInput) { in.Settings.CompactThresholdGiB = 200 }, machines.CompactSkipBelow},
 		{"used unknown is nothing to reclaim", func(in *machines.CompactInput) { in.Disk.UsedKnown = false }, machines.CompactSkipBelow},
-		{"any hour of the day", func(in *machines.CompactInput) { in.Now = time.Date(2026, 11, 15, 14, 0, 0, 0, time.UTC) }, machines.CompactRun},
+		{"any hour of the day", func(in *machines.CompactInput) {
+			in.OS, in.Settings.CompactMode, in.Now = "linux", machines.CompactOn, time.Date(2026, 11, 15, 14, 0, 0, 0, time.UTC)
+		}, machines.CompactRun},
 	})
 }
 
-// Once per day, running or waiting jobs, and idle time.
+// Once per day, running or waiting jobs, and idle time: the automatic compact of
+// a machine without WSL.
 func TestDecideCompactBusyAndIdle(t *testing.T) {
-	runCompactCases(t, []compactCase{
+	cases := []compactCase{
 		{"once per day", func(in *machines.CompactInput) { in.LastAt = in.Now.Add(-23 * time.Hour) }, machines.CompactSkipToday},
 		{"a day later", func(in *machines.CompactInput) { in.LastAt = in.Now.Add(-25 * time.Hour) }, machines.CompactRun},
 		{"a job runs", func(in *machines.CompactInput) { in.Running = 1 }, machines.CompactSkipBusy},
@@ -80,8 +83,28 @@ func TestDecideCompactBusyAndIdle(t *testing.T) {
 		{"idle for exactly 30 minutes", func(in *machines.CompactInput) { in.IdleSince = in.Now.Add(-30 * time.Minute) }, machines.CompactRun},
 		{"idle time set by the user", func(in *machines.CompactInput) { in.Settings.CompactIdleMinutes = 90 }, machines.CompactSkipIdle},
 		{"idle unknown", func(in *machines.CompactInput) { in.IdleSince = time.Time{} }, machines.CompactSkipIdle},
-		{"on forces a Linux machine", func(in *machines.CompactInput) { in.OS = "linux"; in.Settings.CompactMode = machines.CompactOn }, machines.CompactRun},
-	})
+		{"on forces a Linux machine", func(*machines.CompactInput) {}, machines.CompactRun},
+	}
+	for i, c := range cases {
+		cases[i].mutate = func(in *machines.CompactInput) {
+			in.OS, in.Settings.CompactMode = "linux", machines.CompactOn
+			c.mutate(in)
+		}
+	}
+	runCompactCases(t, cases)
+}
+
+// CRSP975: on Windows a compact restarts WSL, so no setting and no idle time
+// starts it without a person.
+func TestDecideCompactNeverRunsOnWindows(t *testing.T) {
+	for _, mode := range []string{machines.CompactAuto, machines.CompactOn} {
+		in := okInput()
+		in.Settings.CompactMode = mode
+		in.IdleSince = in.Now.Add(-48 * time.Hour)
+		if got := machines.DecideCompact(in); got.Run || got.Reason != machines.CompactSkipApproval {
+			t.Errorf("mode %q: %+v", mode, got)
+		}
+	}
 }
 
 func TestSettingsValidateCompact(t *testing.T) {
@@ -368,6 +391,7 @@ func TestCompactMachineLeavesAnotherDrainAlone(t *testing.T) {
 // second pass the same day does nothing.
 func TestCompactPassIdleOncePerDay(t *testing.T) {
 	r := newCompactRig(t)
+	r.linux()
 	ctx := context.Background()
 	decide := func() string {
 		t.Helper()
@@ -402,10 +426,46 @@ func TestCompactPassIdleOncePerDay(t *testing.T) {
 	}
 }
 
+// linux makes the rig a machine without WSL with the compact on, where the
+// controller starts it by itself.
+func (r *compactRig) linux() {
+	r.t.Helper()
+	m := mustMachine(r.t, r)
+	m.OS = "linux"
+	if err := r.repo.UpdateMachine(context.Background(), m); err != nil {
+		r.t.Fatal(err)
+	}
+	on := "on"
+	if _, _, err := r.svc.UpdateSettings(context.Background(), "owner", r.id, machines.SettingsUpdate{CompactMode: &on}); err != nil {
+		r.t.Fatal(err)
+	}
+}
+
+// CRSP975: the automatic pass sends nothing to a Windows machine, however long
+// it is idle, so it never restarts WSL there.
+func TestCompactPassNeverRestartsWSL(t *testing.T) {
+	r := newCompactRig(t)
+	for range 3 {
+		d, err := r.svc.CompactPass(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.svc.WaitCompact()
+		if d[r.id].Run || d[r.id].Reason != machines.CompactSkipApproval {
+			t.Fatalf("%+v", d[r.id])
+		}
+		r.clk.Add(48 * time.Hour)
+	}
+	if len(r.host.argv) != 0 || r.state() != machines.StateActive {
+		t.Fatalf("host %v state %s", r.host.argv, r.state())
+	}
+}
+
 // A running job keeps the machine from compacting; a queue the controller cannot
 // read counts as busy.
 func TestCompactPassRunningJobAndUnreadableQueue(t *testing.T) {
 	r := newCompactRig(t)
+	r.linux()
 	ctx := context.Background()
 	r.svc.SetRunning(r.id, []machines.JobRef{{Repository: "acme/api", Job: "build", RunnerName: "r1"}}, nil)
 	r.svc.CompactPass(ctx) //nolint:errcheck // first look

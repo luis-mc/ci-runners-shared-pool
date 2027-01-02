@@ -923,7 +923,11 @@ The words of the Docker disk section on the machine page (caches R5.51 to R5.54,
 | Docker disk | The section title on the machine page. |
 | Make Docker's disk smaller | The name of the one-choice list. Values: Automatic, On, Off. Saved at once. |
 | On for a Windows machine with a Docker Desktop disk file. Off for the others. | Help under Automatic. |
-| Makes the disk smaller when the numbers below say so. | Help under On. |
+| Makes the disk smaller when the numbers below say so. | Help under On, on Linux and macOS. |
+| Waits for you when the number below is reached. | Help under On, on Windows (CRSP975). |
+| Ask me when this much can be reclaimed | The name of the number field on Windows (CRSP975). The idle field is not shown there. |
+| crsp does not start this by itself on Windows, because it restarts WSL. When this much can be reclaimed, it waits for you to press Compact now. New jobs wait in the queue while the disk is made smaller. No job is stopped. | The note at the end of the section on Windows (CRSP975). |
+| Waiting for you: press Compact now | State word on Windows when the disk can be made smaller (CRSP975). |
 | Never makes the disk smaller by itself. | Help under Off. |
 | Start when this much can be reclaimed | The name of the number field, in GiB. The default is 30. |
 | Wait until the machine has been idle for | The name of the number field, in minutes. The default is 30. |
@@ -951,7 +955,7 @@ The words of the Docker disk section on the machine page (caches R5.51 to R5.54,
 | The machine is drained first. The disk is made smaller when the running jobs have ended. | Intro of the card. |
 | Can be reclaimed: {size} | First line of the card: the file size minus what Docker uses. |
 | New jobs wait in the queue; no job is stopped | Second line of the card. |
-| Docker restarts, and the machine takes jobs again when it is done | Third line of the card. |
+| WSL and Docker restart, so every container and WSL session on this PC stops; the machine takes jobs again when it is done | Third line of the card. |
 | Make smaller | The confirm button of the card. Busy label: Starting. |
 | {machine} is making Docker's disk smaller ({size} on disk, {size} used). New jobs wait in the queue and start again when it is done; no job is stopped. | Notice to the projects, before. |
 | {machine} made Docker's disk smaller: {size} to {size}. Jobs take the machine again. | Notice to the projects, after. |
@@ -3730,7 +3734,8 @@ The words the shared parts of the port write themselves; every other word of the
 | Seeds; Plant; Slot; Job; State; Now | The pane and column words of the Planters visual. |
 | Checks of {sha}; Every check of this commit, failed ones first; Needed to merge; What happened; Runs on; Name | The commit checks page: breadcrumb, table caption and column heads (LOOK166). |
 | not ready to merge, ready to merge; {n} failed, {n} waiting, {n} skipped, {n} passed of {n} checks. | The result line under the commit title. |
-| {check}: {note}. {n} checks were skipped because of it.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page. |
+| {n} checks failed: {check} (step {step}); {check} ({note}). {n} checks were skipped.; 1 check failed: …; 1 check was skipped.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page (CRSP955). |
+| waiting; Yes, No, unknown | The Time cell of a queued check (CRSP954); the Needed to merge cell, *unknown* when the rules were not all read (CRSP955). |
 
 ## Run action words (LOOK169)
 
@@ -5249,7 +5254,7 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Title row menu | Actions · Restart the agent · Remove from pool (then "Remove {name}?") |
 | Share, heading and two sliders (D824) | Share of this PC for CI · sliders "CPUs for jobs" (help: "The most CPUs all CI jobs on this PC may use together.", value "{n} of {total} CPUs") and "Memory for jobs" (help: "The most memory all CI jobs on this PC may use together.", value "{n} of {total} GB") · each saves when let go, as "Saved · CPUs for jobs: {n} of {total}" / "Saved · Memory for jobs: {n} of {total} GB" · the link "See what runs at once" opens the Runners tab · until the machine reports its CPUs and memory: "This machine has not told crsp its CPUs and memory yet. The sliders show when it does." |
 | Share, jobs at once | Not said on Settings: how many jobs fit depends on the sizes of the jobs, and the Runners tab says it once (verdict and table of combinations). |
-| WSL memory cap line | "WSL memory cap set to {n} GB; WSL restarts when the {n} running Linux job ends" · no Linux job running: "WSL memory cap set to {n} GB; WSL restarted, no Linux job was running" · applied: "WSL memory cap is {n} GB" · restarting: "Restarting WSL to set the memory cap to {n} GB." · failed (problem message): "The WSL memory cap was not set. {why}" (jobs end when the count is not 1; the line shows only when the machine reports a WSL cap) |
+| WSL memory cap line | "WSL memory cap set to {n} GB; WSL restarts when the {n} running Linux job ends" · no Linux job running: "WSL memory cap set to {n} GB; WSL restarted, no Linux job was running" · applied: "WSL memory cap is {n} GB" · restarting: "Restarting WSL to set the memory cap to {n} GB." · failed (problem message): "The WSL memory cap was not set. {why}" (jobs end when the count is not 1; the line shows only when the machine reports a WSL cap. Since CRSP975 the agent only reads the cap and reports the applied line; the other lines come from an agent older than that) |
 | Pause control (heading When it takes jobs, label This machine) | Take jobs: Takes jobs at any time, on battery too. · Pause until…: Takes no new job. The jobs that run finish. · Pause on battery: Takes jobs, and none while it runs on battery. · Pause until: In 1 hour / I resume it |
 | Saved line (shared part Saved and Undo) | "Saved · {what}" with Undo, then "Undone · {what}": Share of this PC: {n}% · Take jobs · Pause on battery · Paused for 1 hour · Paused until you resume · {Setting}: {value} |
 | Problem | Could not save. {error} Try again. |
@@ -6333,7 +6338,11 @@ The words of the Docker disk section on the machine page (caches R5.51 to R5.54,
 | Docker disk | The section title on the machine page. |
 | Make Docker's disk smaller | The name of the one-choice list. Values: Automatic, On, Off. Saved at once. |
 | On for a Windows machine with a Docker Desktop disk file. Off for the others. | Help under Automatic. |
-| Makes the disk smaller when the numbers below say so. | Help under On. |
+| Makes the disk smaller when the numbers below say so. | Help under On, on Linux and macOS. |
+| Waits for you when the number below is reached. | Help under On, on Windows (CRSP975). |
+| Ask me when this much can be reclaimed | The name of the number field on Windows (CRSP975). The idle field is not shown there. |
+| crsp does not start this by itself on Windows, because it restarts WSL. When this much can be reclaimed, it waits for you to press Compact now. New jobs wait in the queue while the disk is made smaller. No job is stopped. | The note at the end of the section on Windows (CRSP975). |
+| Waiting for you: press Compact now | State word on Windows when the disk can be made smaller (CRSP975). |
 | Never makes the disk smaller by itself. | Help under Off. |
 | Start when this much can be reclaimed | The name of the number field, in GiB. The default is 30. |
 | Wait until the machine has been idle for | The name of the number field, in minutes. The default is 30. |
@@ -6361,7 +6370,7 @@ The words of the Docker disk section on the machine page (caches R5.51 to R5.54,
 | The machine is drained first. The disk is made smaller when the running jobs have ended. | Intro of the card. |
 | Can be reclaimed: {size} | First line of the card: the file size minus what Docker uses. |
 | New jobs wait in the queue; no job is stopped | Second line of the card. |
-| Docker restarts, and the machine takes jobs again when it is done | Third line of the card. |
+| WSL and Docker restart, so every container and WSL session on this PC stops; the machine takes jobs again when it is done | Third line of the card. |
 | Make smaller | The confirm button of the card. Busy label: Starting. |
 | {machine} is making Docker's disk smaller ({size} on disk, {size} used). New jobs wait in the queue and start again when it is done; no job is stopped. | Notice to the projects, before. |
 | {machine} made Docker's disk smaller: {size} to {size}. Jobs take the machine again. | Notice to the projects, after. |
@@ -9129,7 +9138,8 @@ The words the shared parts of the port write themselves; every other word of the
 | Seeds; Plant; Slot; Job; State; Now | The pane and column words of the Planters visual. |
 | Checks of {sha}; Every check of this commit, failed ones first; Needed to merge; What happened; Runs on; Name | The commit checks page: breadcrumb, table caption and column heads (LOOK166). |
 | not ready to merge, ready to merge; {n} failed, {n} waiting, {n} skipped, {n} passed of {n} checks. | The result line under the commit title. |
-| {check}: {note}. {n} checks were skipped because of it.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page. |
+| {n} checks failed: {check} (step {step}); {check} ({note}). {n} checks were skipped.; 1 check failed: …; 1 check was skipped.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page (CRSP955). |
+| waiting; Yes, No, unknown | The Time cell of a queued check (CRSP954); the Needed to merge cell, *unknown* when the rules were not all read (CRSP955). |
 
 ## Run action words (LOOK169)
 
@@ -10668,7 +10678,7 @@ The Overview of one machine in Setup (owner D768 to D771; prototype). One source
 | Title row menu | Actions · Restart the agent · Remove from pool (then "Remove {name}?") |
 | Share, heading and two sliders (D824) | Share of this PC for CI · sliders "CPUs for jobs" (help: "The most CPUs all CI jobs on this PC may use together.", value "{n} of {total} CPUs") and "Memory for jobs" (help: "The most memory all CI jobs on this PC may use together.", value "{n} of {total} GB") · each saves when let go, as "Saved · CPUs for jobs: {n} of {total}" / "Saved · Memory for jobs: {n} of {total} GB" · the link "See what runs at once" opens the Runners tab · until the machine reports its CPUs and memory: "This machine has not told crsp its CPUs and memory yet. The sliders show when it does." |
 | Share, jobs at once | Not said on Settings: how many jobs fit depends on the sizes of the jobs, and the Runners tab says it once (verdict and table of combinations). |
-| WSL memory cap line | "WSL memory cap set to {n} GB; WSL restarts when the {n} running Linux job ends" · no Linux job running: "WSL memory cap set to {n} GB; WSL restarted, no Linux job was running" · applied: "WSL memory cap is {n} GB" · restarting: "Restarting WSL to set the memory cap to {n} GB." · failed (problem message): "The WSL memory cap was not set. {why}" (jobs end when the count is not 1; the line shows only when the machine reports a WSL cap) |
+| WSL memory cap line | "WSL memory cap set to {n} GB; WSL restarts when the {n} running Linux job ends" · no Linux job running: "WSL memory cap set to {n} GB; WSL restarted, no Linux job was running" · applied: "WSL memory cap is {n} GB" · restarting: "Restarting WSL to set the memory cap to {n} GB." · failed (problem message): "The WSL memory cap was not set. {why}" (jobs end when the count is not 1; the line shows only when the machine reports a WSL cap. Since CRSP975 the agent only reads the cap and reports the applied line; the other lines come from an agent older than that) |
 | Pause control (heading When it takes jobs, label This machine) | Take jobs: Takes jobs at any time, on battery too. · Pause until…: Takes no new job. The jobs that run finish. · Pause on battery: Takes jobs, and none while it runs on battery. · Pause until: In 1 hour / I resume it |
 | Saved line (shared part Saved and Undo) | "Saved · {what}" with Undo, then "Undone · {what}": Share of this PC: {n}% · Take jobs · Pause on battery · Paused for 1 hour · Paused until you resume · {Setting}: {value} |
 | Problem | Could not save. {error} Try again. |
@@ -11007,3 +11017,47 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows 
 | Table title | Latest starts |
 | Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
 | Runner kind of a Hyper-V runner | Ephemeral VM |
+
+## Disk warning words
+
+The words of the disk finding in the Doctor (machines R5.75, R5.158). One filesystem gives one finding, whatever crsp keeps on it.
+
+| Word | Where and meaning |
+|---|---|
+| system, crsp data, Docker, runner work | The names of what a filesystem holds, in the finding and in the machine page's disk row. |
+| The {role} disk of {machine} is filling up | Title when the filesystem holds one thing. |
+| The disk of {machine} for {roles} and {role} is filling up | Title when it holds several. |
+| needs 24 hours of samples | Why there is no days-until-full figure yet. |
+| Remove unused Docker images (all images take {size}) and the Docker build cache ({size}). Docker volumes ({size}) are not removed by that: list them with `docker system df -v` and remove only those you no longer need. | Fix text when Docker keeps its data on the filesystem. Without a reading the sizes are left out. |
+| Remove old job folders in the runner work folder on {path}. | Fix text for a filesystem with runner work and no Docker. |
+| Remove files you no longer need on {path}, such as old downloads and logs. | Fix text otherwise. |
+| Or add disk. Jobs stop when it is full. | The end of each fix text. |
+## Pool supervisor and kernel log, CRSP965
+
+Two Doctor rows (`machine.pool.supervisor`, `machine.kernel.lockup`). No button: both need a moment when no job runs, which the user picks. `{machine}` is a machine name, `{n}` a count.
+
+| Where | Words |
+|---|---|
+| Check names | Pool supervisor is working; No kernel lockups |
+| Supervisor, fine | The pool supervisor on {machine} is working |
+| Supervisor, title | The pool supervisor on {machine} has stopped working |
+| Supervisor, Saw | Its last round was {n} minutes ago. It does one every few seconds. |
+| Supervisor, Why | Runners that end are not started again, and new or removed runners are not seen. |
+| Supervisor, Fix it (Windows) | Restart the pool when no job runs: docker restart crsp-persistent-pool. If the kernel log shows soft lockups, update WSL with wsl --update when no job runs. |
+| Supervisor, Fix it (Linux) | Restart the pool when no job runs: docker restart crsp-persistent-pool. |
+| Lockup, fine | No kernel lockups on {machine} |
+| Lockup, title | The kernel of {machine} locked up under a crsp process |
+| Lockup, Saw | The last line of the kernel log about it, as it is. |
+| Lockup, Why | A process caught in it never returns, so a runner or its job can stand still. |
+| Lockup, Fix it (Windows) | Update WSL with wsl --update when no job runs, then restart the pool. |
+| Lockup, Fix it (Linux) | Update the kernel of this machine when no job runs, then restart it. |
+## WSL cap and Docker disk without automatic restarts (CRSP975)
+
+crsp writes `.wslconfig` and restarts WSL only with the owner's approval. Until the console can take it, the owner changes the WSL limit by hand.
+
+| Where | Words |
+|---|---|
+| Doctor, WSL cap above what the PC can spare, fix | Change the limit by hand: set memory={n}GB or less under [wsl2] in .wslconfig, then run wsl --shutdown when no job runs. The console cannot do this yet. |
+| Doctor, same machine without a WSL cap problem, fix | Open the Machine page: the Pool size section shows the recommended size. |
+| Doctor, Docker disk without administrator rights, why | Docker's disk file on {machine} is {size} on disk and the compact is on, but the agent does not run with administrator rights, so Compact now cannot run. |
+| Doctor, same, fix | Open the Machine page and use "Run the agent as administrator" to see the steps, or turn the compact off there. |

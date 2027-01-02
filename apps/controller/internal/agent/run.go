@@ -127,7 +127,7 @@ type Config struct {
 	// CPUCap sets the CPU cap on the runner processes (machines R5.64); nil uses
 	// the OS applier.
 	CPUCap cpucap.Applier
-	// WSLCapOS is the OS access of the WSL cap (machines R5.99, D769); nil is
+	// WSLCapOS is the OS access of the WSL cap (machines R5.105); nil is
 	// the real host. Tests give a fake, so no test reaches a real .wslconfig or wsl.exe.
 	WSLCapOS WSLCapOS
 
@@ -471,6 +471,8 @@ func loadToProto(r load.Report, slots int) *agentv1.LoadReport {
 type link struct {
 	// dns is the last probe of the pool containers' resolver (CRSP719).
 	dns dnsCache
+	// beat is the last read of the pool supervisor's beat (CRSP965).
+	beat beatState
 	// jobs keeps the runner services in their own Windows jobs and remembers which stand in an
 	// old limit; ghTiming is the last DNS and TLS timing to GitHub (CRSP832).
 	jobs     runnerJobs
@@ -673,6 +675,7 @@ func runSession(ctx context.Context, cfg Config, key, id, pin string) error {
 	l.spawn(func() { l.healthLoop(ctx) })
 	l.spawn(func() { l.cacheLoop(ctx) })
 	l.spawn(func() { l.machineReportLoop(ctx) })
+	l.spawn(func() { l.supervisorLoop(ctx) })
 	l.spawn(func() { l.budgetLoop(ctx) })
 	l.spawn(func() { l.policyLoop(ctx) })
 
