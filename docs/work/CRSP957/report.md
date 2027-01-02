@@ -9,6 +9,8 @@ Run it: `pnpm --filter ci-run-prototype dev`, http://127.0.0.1:5290. One layout:
 - Its copy of the console was stale and had no run page. It now holds main's console and contract at v0.1.136.
 - Its copy of the shared UI package is gone: screens use `packages/ui` itself. Only four parts are local (the `tag` prop, below). The two old theme generator scripts that wrote into the copy are deleted. `packages/ui` is unchanged.
 
+Both branches also carry rebuilt generated docs (`docs/index.html`, `llms.txt`, `features/index.md`, `architecture/decisions.md`). Only the generator stamp changed, to 'latest: unknown'; the pre-push guard requires it. So this branch holds those four files besides `docs/work`.
+
 ## Done
 | Task | In the prototype |
 |---|---|
