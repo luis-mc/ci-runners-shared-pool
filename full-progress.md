@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 15:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 15:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.52.0
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -70,7 +70,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP945`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk warning: one per filesystem, longer sample span</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 2 workflows: 2 passed</sub> |
-| <sub>`CRSP954`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
+| <sub>`CRSP954`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Checks page: durations show 1000x too long (seconds read as ms)</sub> | <sub>02 Jan ~16:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP955`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Checks page: Needed to merge shows unknown, list every failed check</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP965`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pool supervisor hangs on one stuck command; bound every tick command</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP966`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan ~16:30</sub> | <sub>—</sub> |
