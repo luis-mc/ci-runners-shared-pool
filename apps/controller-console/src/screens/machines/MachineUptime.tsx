@@ -54,6 +54,8 @@ export function uptimeWhy(reason: string): string {
       return 'The base image is missing';
     case 'disk_low':
       return 'Free disk space is low';
+    case 'memory_low':
+      return 'The memory was almost full';
     default:
       return 'Not known';
   }

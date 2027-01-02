@@ -2670,6 +2670,64 @@ paths:
                 $ref: '#/components/schemas/MachineChange'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/wsl-cap/approve:
+    post:
+      operationId: approveMachineWslCap
+      tags: [machines]
+      summary: Approve one proposed change of the WSL cap
+      description: >-
+        machines R5.105, CRSP976. The agent writes `.wslconfig` and restarts WSL once, when the machine is idle, within 24 hours. The change is audited as `machine.wsl_cap.approve` with the actor. A proposal
+        that changed since answers 409.
+      x-cli: none
+      x-cli-reason: 'The owner answers in the console (CRSP944); no CLI command approves a restart of WSL.'
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WslCapDecision'
+      responses:
+        '200':
+          description: Recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Machine'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/wsl-cap/dismiss:
+    post:
+      operationId: dismissMachineWslCap
+      tags: [machines]
+      summary: Decline a proposed change of the WSL cap
+      description: >-
+        machines R5.105, CRSP976. "Not now": the proposal stays quiet for 7 days or until it moves by 2 GiB, and an approval is withdrawn. The change is audited as `machine.wsl_cap.dismiss` with the actor. A proposal
+        that changed since answers 409.
+      x-cli: none
+      x-cli-reason: 'The owner answers in the console (CRSP944); no CLI command approves a restart of WSL.'
+      x-auth: admin
+      x-rate-limit: 10/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WslCapDecision'
+      responses:
+        '200':
+          description: Recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Machine'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/machines/{machineId}/pool-size-check:
     post:
       operationId: checkMachinePoolSize
@@ -14435,7 +14493,7 @@ components:
     PauseReason:
       type: string
       description: Why a machine takes no new job (machines R5.62). Other features read these exact names.
-      enum: [paused, on_battery, budget, base_image_missing]
+      enum: [paused, on_battery, budget, base_image_missing, memory_low]
     MachineTaking:
       type: object
       description: The one computed answer to "does this machine take new jobs" (machines R5.62, OPS29). The console state, the Now line, its note and the Stop or Resume button all read it. The controller decides from its own online flag, drain state, mode, tray pause and battery switch first, and from the agent's report only for what the agent alone knows.
@@ -14445,7 +14503,7 @@ components:
           type: boolean
         reason:
           type: string
-          description: Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low.
+          description: Why not, absent while taking. offline; stopped (Stop new jobs from the console); mode_paused (mode Paused); tray_paused (a pause from the tray); on_battery (Automatic with the battery pause on); busy (load over the budget); base_image_missing; disk_low; memory_low (host memory at 90 percent).
           enum:
             [
               offline,
@@ -14456,6 +14514,7 @@ components:
               busy,
               base_image_missing,
               disk_low,
+              memory_low,
             ]
     CpuCapState:
       type: string
@@ -14463,8 +14522,19 @@ components:
       enum: [applied, not_supported, failed, applying]
     WslCapState:
       type: string
-      description: The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds; the agent only reads it. pending_idle, restarting and failed come from an older agent that wrote the file itself.
-      enum: [applied, pending_idle, restarting, failed]
+      description: The WSL cap in `.wslconfig` (machines R5.105). applied is what the file holds, nothing proposed. measuring has under 24 hours of samples, no_room finds no size that fits. proposed waits for the owner, dismissed got "Not now", approved_waiting waits for an idle machine, restarting restarts WSL, failed put the old file back. pending_idle comes from an older agent.
+      enum:
+        [
+          applied,
+          pending_idle,
+          restarting,
+          failed,
+          measuring,
+          proposed,
+          approved_waiting,
+          no_room,
+          dismissed,
+        ]
     MachineWslCap:
       type: object
       description: The WSL memory and processor cap of a Windows machine whose Linux jobs run in WSL 2. Present only for such a machine (machines R5.105).
@@ -14505,6 +14575,73 @@ components:
         restarted_idle:
           type: boolean
           description: WSL was restarted for the last change because no Linux job was running.
+        proposal:
+          $ref: '#/components/schemas/MachineWslProposal'
+    MachineWslProposal:
+      type: object
+      description: One change of the WSL cap that needs the owner's approval (machines R5.105).
+      required:
+        [
+          id,
+          memory_gib,
+          processors,
+          current_memory_gib,
+          current_processors,
+          reclaim,
+          current_reclaim,
+          containers,
+          peak_gib,
+          host_p95_gib,
+          censored,
+        ]
+      properties:
+        id:
+          type: string
+          description: Names these values; an approval carries it back.
+        memory_gib:
+          type: integer
+          minimum: 0
+        processors:
+          type: integer
+          minimum: 0
+        current_memory_gib:
+          type: integer
+          minimum: 0
+        current_processors:
+          type: integer
+          minimum: 0
+        reclaim:
+          type: string
+          description: The autoMemoryReclaim to write; empty keeps the current one.
+        current_reclaim:
+          type: string
+          description: The autoMemoryReclaim the file sets; empty when it sets none.
+        containers:
+          type: array
+          items:
+            type: string
+          description: Running containers that are not CRSP's; the restart of WSL stops them.
+        peak_gib:
+          type: number
+          format: double
+          description: The 7-day peak memory of the WSL machine.
+        host_p95_gib:
+          type: number
+          format: double
+          description: The memory Windows itself used (95th percentile of 7 days).
+        censored:
+          type: boolean
+          description: A job was cut short or the peak sat at the cap, so the real need is higher.
+    WslCapDecision:
+      type: object
+      required: [proposal_id]
+      properties:
+        proposal_id:
+          type: string
+          minLength: 1
+          maxLength: 64
+      example:
+        proposal_id: 9f2c1a7b3d4e5f60
     MachinePolicy:
       type: object
       description: What the agent last reported about the power source, the CPU cap and the WSL cap (machines R5.62 to R5.64, R5.105).
@@ -21030,7 +21167,7 @@ components:
           type: string
           description: >-
             Offline: heartbeat_lost, clock_skew or controller_stopped. Online: stopped, mode_paused, tray_paused,
-            on_battery, busy, base_image_missing or disk_low (machines R5.62).
+            on_battery, busy, base_image_missing, disk_low or memory_low (machines R5.62).
     MachineHealth:
       type: object
       required: [machine_id, reported, stale, volumes]

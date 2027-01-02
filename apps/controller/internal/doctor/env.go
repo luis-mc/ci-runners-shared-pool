@@ -278,6 +278,10 @@ type Load struct {
 	MemoryKnown       bool
 	CPUKnown          bool
 	SampledAt         time.Time
+	// MemoryWarn and MemoryHold are the host memory pressure (machine.memory.high, CRSP978).
+	MemoryWarn, MemoryHold bool
+	// WSLVMBytes is what WSL holds (0 without WSL), CrspBytes what crsp holds beside it.
+	WSLVMBytes, CrspBytes int64
 }
 
 // Runner is a runner the product manages.

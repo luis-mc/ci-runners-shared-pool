@@ -337,6 +337,12 @@ message LoadReport {
   int64 host_use_p95_bytes = 13;
   bool host_use_ready = 14;
   int64 host_use_span_seconds = 15;
+  // Host memory pressure (CRSP978): at 80 % for 5 minutes, and at 90 % for a
+  // minute, when the machine holds new jobs until it is under 85 % for 2.
+  bool memory_warn = 16;
+  bool memory_hold = 17;
+  // What crsp's own processes and containers hold outside WSL.
+  int64 crsp_bytes = 18;
 }
 
 // ---------------------------------------------------------------- runners
@@ -793,6 +799,21 @@ message MachineSettings {
   // (runners R5.83, OPS86). 0 means the console set none: the agent keeps the
   // value of its own start (config.toml or flag). The agent applies it live.
   int32 disk_floor_gib = 25;
+  // The owner's approval of one proposed WSL cap (machines R5.105, CRSP976).
+  // Absent: nothing is approved, and the agent changes nothing.
+  WslCapApproval wsl_cap_approval = 26;
+}
+
+// WslCapApproval approves exactly these values once, until it runs out.
+message WslCapApproval {
+  string approval_id = 1;
+  string proposal_id = 2;
+  int32 memory_gib = 3;
+  int32 processors = 4;
+  // autoMemoryReclaim to write; "" keeps the file's.
+  string reclaim = 5;
+  int64 expires_unix_ms = 6;
+  string approved_by = 7;
 }
 
 // Drain stops new jobs on the machine for a change that restarts runners or
@@ -1442,9 +1463,9 @@ message AcceptingReport {
   WslCapReport wsl_cap = 11;
 }
 
-// WslCapReport is the WSL cap `.wslconfig` holds (machines R5.105). The agent
-// only reads it: writing it and restarting WSL need the owner's approval. The
-// other states and fields are from an older agent that did both by itself.
+// WslCapReport is the WSL cap `.wslconfig` holds and what waits to change it
+// (machines R5.105). The agent writes the file and restarts WSL only with a
+// WslCapApproval, while nothing uses WSL.
 message WslCapReport {
   // The cap the share asks for: memory in GiB and processors; 0 means not asked.
   int32 desired_memory_gib = 1;
@@ -1453,7 +1474,8 @@ message WslCapReport {
   // when the file sets none.
   int32 applied_memory_gib = 3;
   int32 applied_processors = 4;
-  // applied, pending_idle (waits for an idle PC), restarting or failed.
+  // applied, measuring, proposed, approved_waiting, restarting, failed or
+  // no_room. pending_idle comes from an older agent.
   string state = 5;
   // Why it failed, in words fit to show; empty otherwise.
   string detail = 6;
@@ -1461,6 +1483,26 @@ message WslCapReport {
   int32 running_linux_jobs = 7;
   // True when WSL was restarted for the last change while no Linux job ran.
   bool restarted_idle = 8;
+  // The change that waits for the owner; absent when there is none.
+  WslCapProposal proposal = 9;
+}
+
+// WslCapProposal is one change of the WSL cap and the figures behind it.
+message WslCapProposal {
+  string proposal_id = 1;
+  int32 memory_gib = 2;
+  int32 processors = 3;
+  int32 current_memory_gib = 4;
+  int32 current_processors = 5;
+  // autoMemoryReclaim to write, "" to keep current_reclaim.
+  string reclaim = 6;
+  string current_reclaim = 7;
+  // Running containers that are not CRSP's: the restart stops them.
+  repeated string containers = 8;
+  double peak_gib = 9;
+  double host_p95_gib = 10;
+  // A job was cut short or the peak sat at the cap, so the real need is higher.
+  bool censored = 11;
 }
 
 // ---------------------------------------------------------------- image registry (REG10, protocol version 3)

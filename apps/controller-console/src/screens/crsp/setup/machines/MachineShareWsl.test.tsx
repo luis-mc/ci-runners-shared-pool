@@ -88,6 +88,17 @@ describe('Machine page WSL memory cap line (CRSP975)', () => {
     ).toBeTruthy();
   });
 
+  it('says only what the file holds while a change waits for approval or idle', async () => {
+    page(cap({ state: 'approved_waiting', applied_memory_gib: 10 }));
+    expect(await screen.findByText('WSL memory cap is 10 GB')).toBeTruthy();
+  });
+
+  it('shows no line while crsp is still measuring and the file sets no cap', async () => {
+    page(cap({ state: 'measuring' }));
+    await screen.findByRole('slider', { name: 'CPUs for jobs' });
+    expect(screen.queryByText(/WSL/)).toBeNull();
+  });
+
   it('shows no line when the machine reports no WSL cap', async () => {
     page();
     await screen.findByRole('slider', { name: 'CPUs for jobs' });

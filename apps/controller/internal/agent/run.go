@@ -295,6 +295,7 @@ func SettingsFromProto(p *agentv1.MachineSettings) machines.Settings {
 		PoolMemoryGiB: p.GetPoolMemoryGib(), PoolCPUs: int(p.GetPoolCpus()),
 		Mode: p.GetMode(), PauseOnBattery: p.GetPauseOnBattery(), PauseUntil: untilTime(p.GetPauseUntilUnixMs()),
 		PausedUntilResumed: p.GetPauseUntilResumed(), CPUCapPct: int(p.GetCpuCapPct()), DiskFloorGiB: int(p.GetDiskFloorGib()),
+		WSLApproval: machines.WSLApprovalFromProto(p.GetWslCapApproval()),
 	}
 }
 
@@ -410,8 +411,13 @@ func joinFirst(ctx context.Context, cfg Config) error {
 const hostUseSaveEvery = 60
 
 func sampleLoop(ctx context.Context, cfg Config) {
-	usePath := ""
+	usePath, wslPath := "", ""
 	if cfg.DataDir != "" {
+		wslPath = filepath.Join(cfg.DataDir, "wsluse.json")
+		if err := cfg.Sampler.WSLUse().Restore(wslPath, time.Now()); err != nil {
+			cfg.Logger.Warn("the saved WSL use could not be read; measuring again", "err", err)
+		}
+		defer func() { _ = cfg.Sampler.WSLUse().Save(wslPath) }()
 		usePath = filepath.Join(cfg.DataDir, "hostuse.json")
 		if err := cfg.Sampler.HostUse().Restore(usePath, time.Now()); err != nil {
 			cfg.Logger.Warn("the saved host use could not be read; measuring again", "err", err)
@@ -436,6 +442,9 @@ func sampleLoop(ctx context.Context, cfg Config) {
 			if usePath != "" && n%hostUseSaveEvery == 0 {
 				if err := cfg.Sampler.HostUse().Save(usePath); err != nil {
 					cfg.Logger.Warn("the host use could not be saved", "err", err)
+				}
+				if err := cfg.Sampler.WSLUse().Save(wslPath); err != nil {
+					cfg.Logger.Warn("the WSL use could not be saved", "err", err)
 				}
 			}
 		}
@@ -465,6 +474,7 @@ func loadToProto(r load.Report, slots int) *agentv1.LoadReport {
 		UnknownReason: r.UnknownReason, WslVmBytes: r.WSLVMBytes, ContainersBytes: r.ContainersBytes,
 		SlotsUsed: int32(slots), CgroupLimited: r.CgroupLimited, //nolint:gosec // small
 		HostUseP95Bytes: r.HostUseP95Bytes, HostUseReady: r.HostUseReady, HostUseSpanSeconds: int64(r.HostUseSpan.Seconds()),
+		MemoryWarn: r.MemoryWarn, MemoryHold: r.MemoryHold, CrspBytes: r.CrspBytes,
 	}
 }
 

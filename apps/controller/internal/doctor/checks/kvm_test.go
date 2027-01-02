@@ -47,6 +47,7 @@ var sawMine = map[string]bool{
 	"machine.floor.disk":       true,
 	"machine.guard.disk":       true,
 	"machine.load.budget":      true,
+	"machine.memory.high":      true,
 	"machine.load.fresh":       true,
 	"machine.load.measured":    true,
 	"machine.online":           true,

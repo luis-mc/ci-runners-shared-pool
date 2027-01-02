@@ -30,6 +30,7 @@ func Register(reg *doctor.Registry) {
 		doctor.NewCheck("machine.load.fresh", doctor.GroupMachine, M1, false, machineLoadFresh),
 		doctor.NewCheck("machine.load.measured", doctor.GroupMachine, M1, false, machineLoadMeasured),
 		doctor.NewCheck("machine.load.budget", doctor.GroupMachine, M1, false, machineLoadBudget),
+		doctor.NewCheck("machine.memory.high", doctor.GroupMachine, M1, false, machineMemoryHigh),
 		doctor.NewCheck("machine.engine", doctor.GroupMachine, M1, false, machineEngine),
 		doctor.NewCheck("machine.container.dns", doctor.GroupMachine, M1, false, machineContainerDNS),
 		doctor.NewCheck("machine.pool.supervisor", doctor.GroupMachine, M1, false, machinePoolSupervisor),

@@ -62,7 +62,7 @@ export function MachineShare({
     budget_memory_pct: m.settings.budget_memory_pct,
     ...(loaded ? { job_limits: limitsOf(loaded) } : {}),
   };
-  // The WSL cap line. Since CRSP975 the agent only reads the cap; the other states come from an older agent.
+  // The WSL cap line. pending_idle comes from an older agent; restarting and failed follow an approval (CRSP976).
   const wsl = m.policy?.wsl_cap;
   const wslBusy = wsl?.state === 'restarting' || wsl?.state === 'pending_idle';
   // The page hands a new `onChanged` on every render; the timer keeps the latest one and is not reset by it.
@@ -156,6 +156,9 @@ function WslLine({
     case 'failed':
       return <Message tone="problem">{W.wslFailed(cap.detail)}</Message>;
     default:
+      // measuring, proposed, approved_waiting, dismissed and no_room say what the file holds now; the
+      // proposal and its approval get their own screen (CRSP944).
+      if (cap.state !== 'applied' && cap.applied_memory_gib === undefined) return null;
       return (
         <Text tone="muted">
           {cap.restarted_idle

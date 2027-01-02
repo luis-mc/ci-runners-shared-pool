@@ -20,6 +20,8 @@ import (
 // MachinesService is what the machines routes need (machines R5.50 to R5.52,
 // R6.4). *machines.Service implements it.
 type MachinesService interface {
+	ApproveWSLCap(ctx context.Context, actor, id, proposalID string) (machines.View, error)
+	DismissWSLCap(ctx context.Context, actor, id, proposalID string) (machines.View, error)
 	PoolSizeCheck(ctx context.Context, id string, memGiB float64, cpus int) (machines.PoolSizeCheck, error)
 	List(ctx context.Context) ([]machines.View, error)
 	Get(ctx context.Context, id string) (machines.View, error)
@@ -263,6 +265,17 @@ func machineToAPI(v machines.View, now time.Time) gen.Machine {
 		}
 		if w.Detail != "" {
 			c.Detail = machinesPtr(w.Detail)
+		}
+		if p := w.Proposal; p != nil {
+			if v.Settings.WSLDismissed.Silences(p, now) {
+				c.State = gen.WslCapState(machines.WSLCapDismissed)
+			}
+			c.Proposal = &gen.MachineWslProposal{
+				Id: p.ID, MemoryGib: p.MemoryGiB, Processors: p.Processors,
+				CurrentMemoryGib: p.CurrentMemoryGiB, CurrentProcessors: p.CurrentProcessors,
+				Reclaim: p.Reclaim, CurrentReclaim: p.CurrentReclaim, Containers: append([]string{}, p.Containers...),
+				PeakGib: p.PeakGiB, HostP95Gib: p.HostP95GiB, Censored: p.Censored,
+			}
 		}
 		pol.WslCap = &c
 	}
@@ -739,6 +752,36 @@ func (s *server) RestartMachineService(ctx context.Context, r gen.RestartMachine
 		return fail[gen.RestartMachineServicedefaultJSONResponse](s, err), nil
 	}
 	return gen.RestartMachineService202JSONResponse(changeToAPI(ch)), nil
+}
+
+// ApproveMachineWslCap implements POST /api/v1/machines/{machineId}/wsl-cap/approve (machines R5.105).
+func (s *server) ApproveMachineWslCap(ctx context.Context, r gen.ApproveMachineWslCapRequestObject) (gen.ApproveMachineWslCapResponseObject, error) {
+	if s.machinesOff() {
+		return machinesUnavailable[gen.ApproveMachineWslCapdefaultJSONResponse](), nil
+	}
+	if r.Body == nil {
+		return fail[gen.ApproveMachineWslCapdefaultJSONResponse](s, machines.ErrInvalid), nil
+	}
+	v, err := s.opts.Machines.ApproveWSLCap(ctx, s.actor(ctx), r.MachineId, r.Body.ProposalId)
+	if err != nil {
+		return fail[gen.ApproveMachineWslCapdefaultJSONResponse](s, err), nil
+	}
+	return gen.ApproveMachineWslCap200JSONResponse(machineToAPI(v, time.Now())), nil
+}
+
+// DismissMachineWslCap implements POST /api/v1/machines/{machineId}/wsl-cap/dismiss (machines R5.105).
+func (s *server) DismissMachineWslCap(ctx context.Context, r gen.DismissMachineWslCapRequestObject) (gen.DismissMachineWslCapResponseObject, error) {
+	if s.machinesOff() {
+		return machinesUnavailable[gen.DismissMachineWslCapdefaultJSONResponse](), nil
+	}
+	if r.Body == nil {
+		return fail[gen.DismissMachineWslCapdefaultJSONResponse](s, machines.ErrInvalid), nil
+	}
+	v, err := s.opts.Machines.DismissWSLCap(ctx, s.actor(ctx), r.MachineId, r.Body.ProposalId)
+	if err != nil {
+		return fail[gen.DismissMachineWslCapdefaultJSONResponse](s, err), nil
+	}
+	return gen.DismissMachineWslCap200JSONResponse(machineToAPI(v, time.Now())), nil
 }
 
 // RunMachineCommand implements POST /api/v1/machines/{machineId}/command (cli R5.29).

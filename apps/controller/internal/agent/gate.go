@@ -32,6 +32,8 @@ type Gate struct {
 	// held names the runners that take no new job while a cache wipe waits.
 	held    map[string]bool
 	sampler *load.Sampler
+	// wsl holds jobs for a restart of WSL (gate_wsl.go).
+	wsl wslHold
 	// baseGaps are the runner base images this machine lacks (runners R5.53).
 	baseGaps []BaseImage
 	// floor is the free-disk floor before a job or VM starts (runners R5.83); nil means none.
@@ -142,6 +144,9 @@ func (g *Gate) start(key string, job machines.JobRef, backend string) (Decision,
 	}
 	if job.RunnerName != "" && g.held[job.RunnerName] {
 		why = append(why, "cache_wipe")
+	}
+	if g.wslHoldsLocked() {
+		why = append(why, "wsl_restart")
 	}
 	if g.state == machines.StateActive {
 		if acc := g.acceptanceLocked(ps, g.clock()); !acc.Accepting && acc.Reason != machines.PauseReasonBudget {

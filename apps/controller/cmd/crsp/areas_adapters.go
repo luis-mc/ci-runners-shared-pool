@@ -462,6 +462,7 @@ func (f doctorFleet) Machines(ctx context.Context) ([]doctor.Machine, error) {
 			m.PoolMemory.HostP95Bytes = v.Load.HostUseP95Bytes
 			m.PoolMemory.HostReady = v.Load.HostMeasured()
 			m.Load = &doctor.Load{MemoryPct: v.Load.MemoryPct, CPUPct: v.Load.CPUPct,
+				MemoryWarn: v.Load.MemoryWarn, MemoryHold: v.Load.MemoryHold, WSLVMBytes: v.Load.WSLVMBytes, CrspBytes: v.Load.CrspBytes,
 				MemoryKnown: v.Load.MemoryKnown, CPUKnown: v.Load.CPUKnown, SampledAt: v.Load.SampledAt}
 		}
 		if d := v.Compact.Disk; d.Present {
