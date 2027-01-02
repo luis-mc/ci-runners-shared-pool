@@ -16,6 +16,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
 )
 
 // ErrNoBucket: the bucket does not exist.
@@ -44,8 +46,6 @@ type S3 interface {
 }
 
 var _ S3 = (*HTTPCloud)(nil)
-
-const s3NS = "http://s3.amazonaws.com/doc/2006-03-01/"
 
 // s3do sends one path-style S3 request, signed with SigV4.
 func (h *HTTPCloud) s3do(ctx context.Context, cr Credentials, region, method, bucket string, query url.Values, body []byte) ([]byte, error) {
@@ -140,7 +140,7 @@ func (h *HTTPCloud) BucketTags(ctx context.Context, cr Credentials, region, buck
 func (h *HTTPCloud) CreateBucket(ctx context.Context, cr Credentials, region, bucket string) error {
 	var body []byte
 	if region != "us-east-1" {
-		body = []byte(`<CreateBucketConfiguration xmlns="` + s3NS + `"><LocationConstraint>` + region + `</LocationConstraint></CreateBucketConfiguration>`)
+		body = []byte(`<CreateBucketConfiguration xmlns="` + addresses.S3XMLNamespace + `"><LocationConstraint>` + region + `</LocationConstraint></CreateBucketConfiguration>`)
 	}
 	_, err := h.s3do(ctx, cr, region, http.MethodPut, bucket, nil, body)
 	return err
@@ -166,7 +166,7 @@ func (h *HTTPCloud) TagBucket(ctx context.Context, cr Credentials, region, bucke
 // SetLifecycle calls PutBucketLifecycleConfiguration.
 func (h *HTTPCloud) SetLifecycle(ctx context.Context, cr Credentials, region, bucket string, expireDays int) error {
 	body := []byte(fmt.Sprintf(`<LifecycleConfiguration xmlns="%s"><Rule><ID>crsp-cache</ID><Filter><Prefix></Prefix></Filter><Status>Enabled</Status>`+
-		`<Expiration><Days>%d</Days></Expiration><AbortIncompleteMultipartUpload><DaysAfterInitiation>7</DaysAfterInitiation></AbortIncompleteMultipartUpload></Rule></LifecycleConfiguration>`, s3NS, expireDays))
+		`<Expiration><Days>%d</Days></Expiration><AbortIncompleteMultipartUpload><DaysAfterInitiation>7</DaysAfterInitiation></AbortIncompleteMultipartUpload></Rule></LifecycleConfiguration>`, addresses.S3XMLNamespace, expireDays))
 	_, err := h.s3do(ctx, cr, region, http.MethodPut, bucket, url.Values{"lifecycle": {""}}, body)
 	return err
 }
