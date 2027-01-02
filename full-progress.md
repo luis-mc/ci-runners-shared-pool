@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 02:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
+**CI Runners Shared Pool** · last update 02 Jan 2027, 03:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.50.3
 
 | Needs you | Running | Built | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -19,8 +19,8 @@ gantt
   axisFormat %H:%M
   section RELEASE-199
   R199 agents :done, r199p0, 2027-01-02T01:00, 2027-01-02T02:30
-  R199 join :active, r199p1, 2027-01-02T02:30, 2027-01-02T03:00
-  R199 ci :r199p2, 2027-01-02T03:00, 2027-01-02T03:40
+  R199 join :done, r199p1, 2027-01-02T02:30, 2027-01-02T03:00
+  R199 ci :active, r199p2, 2027-01-02T03:00, 2027-01-02T03:40
   R199 merge :r199p3, 2027-01-02T03:40, 2027-01-02T03:50
   R199 Live :milestone, r199m, 2027-01-02T03:50, 0m
   section RELEASE-200
@@ -55,8 +55,8 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>01:00</sub> | <sub>02:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>02:30</sub> | <sub>03:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>03:00</sub> | <sub>03:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>02:30</sub> | <sub>03:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>03:00</sub> | <sub>03:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>03:40</sub> | <sub>03:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
