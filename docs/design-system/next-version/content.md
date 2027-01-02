@@ -3727,7 +3727,8 @@ The words the shared parts of the port write themselves; every other word of the
 | Seeds; Plant; Slot; Job; State; Now | The pane and column words of the Planters visual. |
 | Checks of {sha}; Every check of this commit, failed ones first; Needed to merge; What happened; Runs on; Name | The commit checks page: breadcrumb, table caption and column heads (LOOK166). |
 | not ready to merge, ready to merge; {n} failed, {n} waiting, {n} skipped, {n} passed of {n} checks. | The result line under the commit title. |
-| {check}: {note}. {n} checks were skipped because of it.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page. |
+| {n} checks failed: {check} (step {step}); {check} ({note}). {n} checks were skipped.; 1 check failed: …; 1 check was skipped.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page (CRSP955). |
+| waiting; Yes, No, unknown | The Time cell of a queued check (CRSP954); the Needed to merge cell, *unknown* when the rules were not all read (CRSP955). |
 
 ## Run action words (LOOK169)
 
@@ -9123,7 +9124,8 @@ The words the shared parts of the port write themselves; every other word of the
 | Seeds; Plant; Slot; Job; State; Now | The pane and column words of the Planters visual. |
 | Checks of {sha}; Every check of this commit, failed ones first; Needed to merge; What happened; Runs on; Name | The commit checks page: breadcrumb, table caption and column heads (LOOK166). |
 | not ready to merge, ready to merge; {n} failed, {n} waiting, {n} skipped, {n} passed of {n} checks. | The result line under the commit title. |
-| {check}: {note}. {n} checks were skipped because of it.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page. |
+| {n} checks failed: {check} (step {step}); {check} ({note}). {n} checks were skipped.; 1 check failed: …; 1 check was skipped.; Open the failed step; Open the pull request; Back to Now | The problem message and the action bar of the commit checks page (CRSP955). |
+| waiting; Yes, No, unknown | The Time cell of a queued check (CRSP954); the Needed to merge cell, *unknown* when the rules were not all read (CRSP955). |
 
 ## Run action words (LOOK169)
 

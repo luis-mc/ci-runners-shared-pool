@@ -41,6 +41,8 @@ type Check struct {
 	RunID    int64
 	JobID    int64
 	Note     string
+	// FailedStep is the first step that failed, "" when unknown.
+	FailedStep string
 }
 
 // CommitPullRequest is the pull request of a commit.
@@ -155,8 +157,8 @@ func (s *Service) Checks(ctx context.Context, sha, repository string) (CommitChe
 		default:
 			return CommitChecks{}, serr
 		}
-		s.readRules(ctx, gh, inst, owner, name, &out)
-		s.readPullRequest(ctx, gh, inst, owner, name, &out)
+		base := s.readPullRequest(ctx, gh, inst, owner, name, &out)
+		s.readRules(ctx, gh, inst, owner, name, base, &out)
 	}
 	if len(out.Items) > maxCommitCheckRows {
 		out.Items = out.Items[:maxCommitCheckRows]
@@ -165,19 +167,17 @@ func (s *Service) Checks(ctx context.Context, sha, repository string) (CommitChe
 	return out, nil
 }
 
-// readRules marks the checks branch protection needs. When the rules cannot be read, no check is marked.
-func (s *Service) readRules(ctx context.Context, gh github.CommitChecksReader, inst int64, owner, name string, out *CommitChecks) {
-	if out.Branch == "" {
+// readRules marks the checks a merge into base needs. RequiredKnown is true only when every rule was read, so an
+// unmarked check is "not needed" then and unknown otherwise. Without a pull request the target is not known.
+func (s *Service) readRules(ctx context.Context, gh github.CommitChecksReader, inst int64, owner, name, base string, out *CommitChecks) {
+	if base == "" {
 		return
 	}
-	req, err := gh.RequiredChecks(ctx, inst, owner, name, out.Branch)
-	if err != nil {
-		if errors.Is(err, github.ErrForbidden) {
-			out.MissingPermissions = append(out.MissingPermissions, PermAdminRead)
-		}
-		return
+	req, err := gh.RequiredChecks(ctx, inst, owner, name, base)
+	if errors.Is(err, github.ErrForbidden) {
+		out.MissingPermissions = append(out.MissingPermissions, PermAdminRead)
 	}
-	out.RequiredKnown = true
+	out.RequiredKnown = err == nil
 	need := map[string]bool{}
 	for _, n := range req {
 		need[n] = true
@@ -187,16 +187,18 @@ func (s *Service) readRules(ctx context.Context, gh github.CommitChecksReader, i
 	}
 }
 
-func (s *Service) readPullRequest(ctx context.Context, gh github.CommitChecksReader, inst int64, owner, name string, out *CommitChecks) {
+// readPullRequest fills the pull request of the commit and returns the branch it merges into, "" when unknown.
+func (s *Service) readPullRequest(ctx context.Context, gh github.CommitChecksReader, inst int64, owner, name string, out *CommitChecks) string {
 	pr, err := gh.CommitPullRequest(ctx, inst, owner, name, out.SHA)
 	if err != nil {
-		return
+		return ""
 	}
 	out.Message = pr.Message
 	out.Mergeable = pr.Mergeable
 	if pr.Number > 0 {
 		out.PullRequest = &CommitPullRequest{Number: pr.Number, Title: pr.Title, URL: pr.URL}
 	}
+	return pr.Base
 }
 
 func fromCheckRun(c github.CommitCheckRun, byName map[string]jobsdata.Job, byID map[int64]jobsdata.Job) Check {
@@ -213,6 +215,7 @@ func fromCheckRun(c github.CommitCheckRun, byName map[string]jobsdata.Job, byID 
 	}
 	if ok && !ch.External {
 		ch.RunID, ch.JobID = j.RunID, j.ID
+		ch.FailedStep = failedStep(ch.State, j)
 		if j.MachineName != "" {
 			ch.Where = j.MachineName
 		}
@@ -224,6 +227,13 @@ func fromCheckRun(c github.CommitCheckRun, byName map[string]jobsdata.Job, byID 
 		}
 	}
 	return ch
+}
+
+func failedStep(state string, j jobsdata.Job) string {
+	if state != CheckFailed || j.FailedStep == nil {
+		return ""
+	}
+	return j.FailedStep.Name
 }
 
 // neverStarted is a job cancelled while it waited. GitHub still gives it a start time, so the times would count the
@@ -240,6 +250,7 @@ func fromJob(j jobsdata.Job) Check {
 	if !neverStarted(j) && !j.StartedAt.IsZero() && !j.CompletedAt.IsZero() {
 		ch.Seconds = int(j.CompletedAt.Sub(j.StartedAt).Seconds())
 	}
+	ch.FailedStep = failedStep(ch.State, j)
 	if ch.State == CheckQueued {
 		ch.Note = j.WaitText
 	}

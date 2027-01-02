@@ -30,6 +30,7 @@ import {
   checkLink,
   firstFailedLink,
   leadLine,
+  neededWord,
   problemLine,
   resultLine,
   shortSha,
@@ -40,7 +41,7 @@ import {
   type CommitChecks,
 } from './checksWords';
 
-const columns: Column<CommitCheck>[] = [
+const columnsFor = (requiredKnown: boolean): Column<CommitCheck>[] => [
   {
     id: 'state',
     header: 'Result',
@@ -69,7 +70,7 @@ const columns: Column<CommitCheck>[] = [
     id: 'req',
     header: 'Needed to merge',
     secondary: true,
-    cell: (c) => (c.required ? 'Yes' : 'No'),
+    cell: (c) => neededWord(c, requiredKnown),
   },
   {
     id: 'secs',
@@ -160,7 +161,7 @@ function ChecksBody({ d, reload }: { d: CommitChecks; reload: () => void }) {
       <Table
         title="Checks"
         caption="Every check of this commit, failed ones first"
-        columns={columns}
+        columns={columnsFor(d.required_known)}
         rows={rows}
         rowKey={(c) => `${c.name}:${c.run_id ?? 0}:${c.job_id ?? 0}`}
         fold="lines"

@@ -10491,7 +10491,7 @@ components:
           type: integer
         required:
           type: boolean
-          description: Branch protection needs it to merge. False when crsp cannot read the rules.
+          description: Branch protection or a ruleset needs it to merge. When `required_known` is false, false means unknown.
         external:
           type: boolean
           description: Not a GitHub Actions job (another service).
@@ -10503,6 +10503,9 @@ components:
           format: int64
         note:
           type: string
+        failed_step:
+          type: string
+          description: The first step that failed, when crsp has the job's steps.
     CommitChecks:
       type: object
       description: Port P7. The checks of one commit and what stops a merge.
@@ -10531,7 +10534,7 @@ components:
           type: boolean
         required_known:
           type: boolean
-          description: 'False when the App lacks `administration: read`; no check is marked required then.'
+          description: 'False when a rule could not be read (no `administration: read`, no pull request, a required workflow).'
         items:
           type: array
           items:

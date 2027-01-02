@@ -9584,12 +9584,15 @@ type CliTokenList struct {
 // CommitCheck Port P7. One check of a commit, from GitHub's check runs and commit statuses.
 type CommitCheck struct {
 	// External Not a GitHub Actions job (another service).
-	External bool    `json:"external"`
-	JobId    *int64  `json:"job_id,omitempty"`
-	Name     string  `json:"name"`
-	Note     *string `json:"note,omitempty"`
+	External bool `json:"external"`
 
-	// Required Branch protection needs it to merge. False when crsp cannot read the rules.
+	// FailedStep The first step that failed, when crsp has the job's steps.
+	FailedStep *string `json:"failed_step,omitempty"`
+	JobId      *int64  `json:"job_id,omitempty"`
+	Name       string  `json:"name"`
+	Note       *string `json:"note,omitempty"`
+
+	// Required Branch protection or a ruleset needs it to merge. When `required_known` is false, false means unknown.
 	Required bool             `json:"required"`
 	RunId    *int64           `json:"run_id,omitempty"`
 	Seconds  *int             `json:"seconds,omitempty"`
@@ -9620,7 +9623,7 @@ type CommitChecks struct {
 	} `json:"pull_request,omitempty"`
 	Repository string `json:"repository"`
 
-	// RequiredKnown False when the App lacks `administration: read`; no check is marked required then.
+	// RequiredKnown False when a rule could not be read (no `administration: read`, no pull request, a required workflow).
 	RequiredKnown bool   `json:"required_known"`
 	Sha           string `json:"sha"`
 }

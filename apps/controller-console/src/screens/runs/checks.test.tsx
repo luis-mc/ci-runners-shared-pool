@@ -12,6 +12,7 @@ import { ChecksPage } from './ChecksPage';
 import {
   checkLink,
   leadLine,
+  neededWord,
   problemLine,
   resultLine,
   sortChecks,
@@ -80,7 +81,7 @@ describe('checks words', () => {
     );
     expect(statusLine(items)).toBe('4 checks, 1 failed.');
     expect(problemLine(items)).toBe(
-      'test (node 24): 2 tests failed. 1 checks were skipped because of it.',
+      '1 check failed: test (node 24) (2 tests failed). 1 check was skipped.',
     );
     expect(problemLine([check()])).toBeUndefined();
   });
@@ -88,6 +89,25 @@ describe('checks words', () => {
     expect(timeWords(check({ seconds: 1042 }))).toBe('17 min 22 s');
     expect(timeWords(check({ state: 'queued' }))).toBe('waiting');
     expect(timeWords(check({ state: 'cancelled' }))).toBe('');
+  });
+  it('says unknown, never No, when the rules were not read (CRSP955)', () => {
+    expect(neededWord(check({ required: false }), false)).toBe('unknown');
+    expect(neededWord(check({ required: false }), true)).toBe('No');
+    expect(neededWord(check({ required: true }), false)).toBe('Yes');
+  });
+  it('lists every failed check with its first failing step (CRSP955)', () => {
+    const failed = (name: string, failed_step?: string) =>
+      check({ name, state: 'failed', ...(failed_step ? { failed_step } : {}) });
+    expect(
+      problemLine([
+        failed('lint', 'Run lint'),
+        failed('unit', 'Run tests'),
+        failed('e2e', 'Start the browser'),
+        failed('codecov'),
+      ]),
+    ).toBe(
+      '4 checks failed: lint (step Run lint); unit (step Run tests); e2e (step Start the browser); codecov.',
+    );
   });
   it('writes the lead and the links', () => {
     expect(leadLine(data())).toBe(
@@ -159,7 +179,9 @@ describe('Checks page', () => {
       screen.getByText(/1 failed, 1 waiting, 1 skipped, 1 passed of 4 checks\./),
     ).toBeTruthy();
     expect(
-      screen.getByText(/test \(node 24\): 2 tests failed\. 1 checks were skipped/),
+      screen.getByText(
+        /1 check failed: test \(node 24\) \(2 tests failed\)\. 1 check was skipped\./,
+      ),
     ).toBeTruthy();
     const rows = screen.getAllByRole('row');
     expect(within(rows[1] as HTMLElement).getByText('test (node 24)')).toBeTruthy();
