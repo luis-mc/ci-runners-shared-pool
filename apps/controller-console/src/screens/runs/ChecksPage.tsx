@@ -14,7 +14,6 @@ import {
   Table,
   Text,
   TextLink,
-  formatDuration,
   type Column,
 } from '@crsp/ui';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -36,6 +35,7 @@ import {
   shortSha,
   sortChecks,
   statusLine,
+  timeWords,
   type CommitCheck,
   type CommitChecks,
 } from './checksWords';
@@ -75,7 +75,7 @@ const columns: Column<CommitCheck>[] = [
     id: 'secs',
     header: 'Time',
     secondary: true,
-    cell: (c) => (c.seconds ? formatDuration(c.seconds * 1000) : ''),
+    cell: (c) => timeWords(c),
   },
 ];
 

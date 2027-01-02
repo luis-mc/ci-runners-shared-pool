@@ -126,3 +126,26 @@ func TestChecksUnknownCommitAndRepository(t *testing.T) {
 		t.Fatalf("%v", err)
 	}
 }
+
+// CRSP954: the time is end minus start in seconds; a job cancelled while it waited has none.
+func TestChecksDuration(t *testing.T) {
+	start := time.Date(2027, 1, 2, 9, 41, 7, 0, time.UTC)
+	end := start.Add(17*time.Minute + 22*time.Second)
+	byID := map[int64]jobsdata.Job{
+		1: {ID: 1, Name: "e2e", RunnerName: "crsp-1", Result: jobsdata.Success, StartedAt: start, CompletedAt: end},
+		2: {ID: 2, Name: "e2e", Result: jobsdata.Cancelled, StartedAt: start, CompletedAt: start.Add(24 * time.Hour)},
+	}
+	run := func(id int64, conclusion string, to time.Time) Check {
+		return fromCheckRun(github.CommitCheckRun{ID: id, Name: "e2e", Status: "completed", Conclusion: conclusion, App: githubActionsSlug,
+			StartedAt: start, CompletedAt: to}, nil, byID)
+	}
+	if got := run(1, "success", end).Seconds; got != 1042 {
+		t.Fatalf("seconds = %d, want 1042", got)
+	}
+	if got := run(2, "cancelled", start.Add(24*time.Hour)).Seconds; got != 0 {
+		t.Fatalf("never started: seconds = %d, want 0", got)
+	}
+	if got := fromJob(byID[2]).Seconds; got != 0 {
+		t.Fatalf("never started, stored job: seconds = %d, want 0", got)
+	}
+}

@@ -16,6 +16,7 @@ import {
   resultLine,
   sortChecks,
   statusLine,
+  timeWords,
   type CommitCheck,
   type CommitChecks,
 } from './checksWords';
@@ -82,6 +83,11 @@ describe('checks words', () => {
       'test (node 24): 2 tests failed. 1 checks were skipped because of it.',
     );
     expect(problemLine([check()])).toBeUndefined();
+  });
+  it('says the time from seconds, not milliseconds (CRSP954)', () => {
+    expect(timeWords(check({ seconds: 1042 }))).toBe('17 min 22 s');
+    expect(timeWords(check({ state: 'queued' }))).toBe('waiting');
+    expect(timeWords(check({ state: 'cancelled' }))).toBe('');
   });
   it('writes the lead and the links', () => {
     expect(leadLine(data())).toBe(

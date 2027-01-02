@@ -1,6 +1,6 @@
 // The words and the order of the commit checks page (prototype Checks7Screen, LOOK166). Pure functions: the page
 // passes data only.
-import type { StatusKind } from '@crsp/ui';
+import { formatDuration, type StatusKind } from '@crsp/ui';
 import type { Schemas } from '../../api/api';
 
 export type CommitChecks = Schemas['CommitChecks'];
@@ -34,6 +34,12 @@ export const STATE_KIND: Record<CheckState, StatusKind> = {
   skipped: 'off',
   passed: 'ok',
 };
+
+/** The Time cell: a queued check says 'waiting'; a check that never ran says nothing. `seconds` is in seconds. */
+export function timeWords(c: CommitCheck): string {
+  if (c.state === 'queued') return STATE_WORDS.queued;
+  return c.seconds ? formatDuration(c.seconds) : '';
+}
 
 /** The permissions the page asks for when GitHub lets crsp read none of the checks. */
 export const CHECKS_PERMISSIONS = ['checks', 'statuses'] as const;

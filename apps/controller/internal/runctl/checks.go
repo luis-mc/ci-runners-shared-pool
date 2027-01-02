@@ -104,10 +104,11 @@ func (s *Service) Checks(ctx context.Context, sha, repository string) (CommitChe
 		}
 	}
 
-	byName := map[string]jobsdata.Job{}
+	// An Actions check run has the id of its job; the name stands in when it does not.
+	byName, byID := map[string]jobsdata.Job{}, map[int64]jobsdata.Job{}
 	for _, r := range mine {
 		for _, j := range r.Jobs {
-			byName[j.Name] = j
+			byName[j.Name], byID[j.ID] = j, j
 		}
 	}
 	var checkRuns []github.CommitCheckRun
@@ -126,7 +127,7 @@ func (s *Service) Checks(ctx context.Context, sha, repository string) (CommitChe
 	if haveRuns {
 		for _, c := range checkRuns {
 			seen[c.Name] = true
-			out.Items = append(out.Items, fromCheckRun(c, byName))
+			out.Items = append(out.Items, fromCheckRun(c, byName, byID))
 		}
 	} else {
 		for _, r := range mine {
@@ -198,7 +199,7 @@ func (s *Service) readPullRequest(ctx context.Context, gh github.CommitChecksRea
 	}
 }
 
-func fromCheckRun(c github.CommitCheckRun, byName map[string]jobsdata.Job) Check {
+func fromCheckRun(c github.CommitCheckRun, byName map[string]jobsdata.Job, byID map[int64]jobsdata.Job) Check {
 	ch := Check{Name: c.Name, State: checkRunState(c.Status, c.Conclusion), External: c.App != githubActionsSlug, Where: whereGitHub}
 	if !c.StartedAt.IsZero() && !c.CompletedAt.IsZero() && c.CompletedAt.After(c.StartedAt) {
 		ch.Seconds = int(c.CompletedAt.Sub(c.StartedAt).Seconds())
@@ -206,7 +207,11 @@ func fromCheckRun(c github.CommitCheckRun, byName map[string]jobsdata.Job) Check
 	if ch.State == CheckFailed {
 		ch.Note = firstNonEmpty(c.Summary, c.Title)
 	}
-	if j, ok := byName[c.Name]; ok && !ch.External {
+	j, ok := byID[c.ID]
+	if !ok {
+		j, ok = byName[c.Name]
+	}
+	if ok && !ch.External {
 		ch.RunID, ch.JobID = j.RunID, j.ID
 		if j.MachineName != "" {
 			ch.Where = j.MachineName
@@ -214,8 +219,17 @@ func fromCheckRun(c github.CommitCheckRun, byName map[string]jobsdata.Job) Check
 		if ch.Seconds == 0 && !j.StartedAt.IsZero() && !j.CompletedAt.IsZero() {
 			ch.Seconds = int(j.CompletedAt.Sub(j.StartedAt).Seconds())
 		}
+		if neverStarted(j) {
+			ch.Seconds = 0
+		}
 	}
 	return ch
+}
+
+// neverStarted is a job cancelled while it waited. GitHub still gives it a start time, so the times would count the
+// wait as a run.
+func neverStarted(j jobsdata.Job) bool {
+	return j.Result == jobsdata.Cancelled && j.RunnerName == "" && j.MachineName == "" && j.StepsTotal == 0
 }
 
 func fromJob(j jobsdata.Job) Check {
@@ -223,7 +237,7 @@ func fromJob(j jobsdata.Job) Check {
 	if j.MachineName != "" {
 		ch.Where = j.MachineName
 	}
-	if !j.StartedAt.IsZero() && !j.CompletedAt.IsZero() {
+	if !neverStarted(j) && !j.StartedAt.IsZero() && !j.CompletedAt.IsZero() {
 		ch.Seconds = int(j.CompletedAt.Sub(j.StartedAt).Seconds())
 	}
 	if ch.State == CheckQueued {
