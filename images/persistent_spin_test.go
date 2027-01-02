@@ -71,6 +71,9 @@ func (s *sup) reap() {
 				}
 			}
 		}
+		// A tick leaves the listener starting in the background, so it can still
+		// write under the state folder while the test's folder is removed.
+		until(10*time.Second, func() bool { return os.RemoveAll(s.state) == nil })
 	})
 }
 
