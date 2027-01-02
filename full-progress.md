@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**13**</sub> | <sub>**4**</sub> | <sub>**1**</sub> | <sub>**23**</sub> | <sub>**53**</sub> |
+| <sub>**3**</sub> | <sub>**10**</sub> | <sub>**7**</sub> | <sub>**1**</sub> | <sub>**23**</sub> | <sub>**53**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
 
@@ -39,6 +39,12 @@ gantt
 | <sub>Ci</sub> | <sub>20:15</sub> | <sub>20:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>20:40</sub> | <sub>20:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP974`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>WSL: 7-day peak and the new memory cap formula</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`CRSP976`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>WSL: ask in the console before changing .wslconfig (12b)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP978`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Memory: warn at 80 percent host memory, hold new jobs at 90 percent</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+
 </details>
 
 </details>
@@ -56,7 +62,7 @@ gantt
 
 </details>
 
-## Running outside a release (13)
+## Running outside a release (10)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -71,10 +77,7 @@ gantt
 | <sub>`CRSP961`</sub> | <sub>Checks: as a tab on the Run page, latest run per workflow, PR headline</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
 | <sub>`CRSP962`</sub> | <sub>GitHub App permissions: ask once, fill What happened from the jobs API</sub> | <sub>02 Jan ~20:30</sub> | <sub>no push in 2 h; check at 20:30, relaunch if none</sub> |
 | <sub>`CRSP970`</sub> | <sub>Cache lanes: cap at 8 GiB and clear after an untrusted job</sub> | <sub>02 Jan ~20:30</sub> | <sub>agents stopped without READY; asking them for it, 70 min</sub> |
-| <sub>`CRSP974`</sub> | <sub>WSL: 7-day peak and the new memory cap formula</sub> | <sub>02 Jan ~20:30</sub> | <sub>agents stopped without READY; asking them for it, 70 min</sub> |
-| <sub>`CRSP976`</sub> | <sub>WSL: ask in the console before changing .wslconfig (12b)</sub> | <sub>02 Jan ~20:30</sub> | <sub>agents stopped without READY; asking them for it, 70 min</sub> |
 | <sub>`CRSP977`</sub> | <sub>Pools: remove an idle pool after 30 min, count all tmpfs, default limit</sub> | <sub>02 Jan ~20:30</sub> | <sub>agents stopped without READY; asking them for it, 70 min</sub> |
-| <sub>`CRSP978`</sub> | <sub>Memory: warn at 80 percent host memory, hold new jobs at 90 percent</sub> | <sub>02 Jan ~20:30</sub> | <sub>agents stopped without READY; asking them for it, 70 min</sub> |
 | <sub>`CRSP979`</sub> | <sub>Controller label on pool containers and volumes, machine lock</sub> | <sub>02 Jan ~20:30</sub> | <sub>agents stopped without READY; asking them for it, 70 min</sub> |
 
 </details>
@@ -258,7 +261,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>37</sub> | <sub>3</sub> | <sub>920</sub> | <sub>1025</sub> | <sub>96%</sub> |
+| <sub>project</sub> | <sub>34</sub> | <sub>6</sub> | <sub>920</sub> | <sub>1025</sub> | <sub>96%</sub> |
 | <sub>[look](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-console-look.html)</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>[operations](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-install-update-and-operations.html)</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>[handover](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-runner-pool-handover.html)</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
