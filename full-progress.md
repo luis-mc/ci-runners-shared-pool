@@ -1,67 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 02 Jan 2027, 19:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.53.0
+**CI Runners Shared Pool** · last update 02 Jan 2027, 19:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.53.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**13**</sub> | <sub>**11**</sub> | <sub>**1**</sub> | <sub>**23**</sub> | <sub>**45**</sub> |
+| <sub>**3**</sub> | <sub>**13**</sub> | <sub>**10**</sub> | <sub>**1**</sub> | <sub>**22**</sub> | <sub>**47**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `CRSP889` Windows VMs: hand spike (boot, clone, guest socket, LAN block); `OPS152` NUC host: find why it resets (power, heat, firmware); `OPS153` Docker volumes: confirm what fills the disk and clear
-
-## Releases in flight (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-207
-  R207 join :active, r207p0, 2027-01-02T19:40, 2027-01-02T20:10
-  R207 ci :r207p1, 2027-01-02T20:10, 2027-01-02T20:35
-  R207 merge :r207p2, 2027-01-02T20:35, 2027-01-02T20:45
-  R207 Live :milestone, r207m, 2027-01-02T20:45, 0m
-```
-
-### RELEASE-207 — disk home, cache service
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**02 Jan ~20:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
-
-**RELEASE-207 CI as of 19:43 UTC** · CI 7 workflows: 7 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>in 17m 22s</sub> | <sub>[CI run 53346079750 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079750 "CI run 53346079750 · pull request on CRSP997-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>in 54s</sub> | <sub>[dev-standards run 53346079665 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079665 "dev-standards run 53346079665 · pull request on CRSP997-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>in 6m 25s</sub> | <sub>[Installer packages run 53346079811 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079811 "Installer packages run 53346079811 · pull request on CRSP997-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>in 2m 14s</sub> | <sub>[Package run 53346079724 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079724 "Package run 53346079724 · pull request on CRSP997-integration")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:42 UTC</sub> | <sub>in 19s</sub> | <sub>[Train cleanup run 53348268181 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53348268181 "Train cleanup run 53348268181 · pull request on CRSP997-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>in 3m 52s</sub> | <sub>[Tray smoke run 53346079668 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079668 "Tray smoke run 53346079668 · pull request on CRSP997-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:24 UTC</sub> | <sub>in 1m 20s</sub> | <sub>[website run 53346079703 · pull request on CRSP997-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/53346079703 "website run 53346079703 · pull request on CRSP997-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>19:40</sub> | <sub>20:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>20:10</sub> | <sub>20:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>20:35</sub> | <sub>20:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP966`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`CRSP967`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP968`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP971`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>02 Jan</sub> | <sub>CI 6 workflows: 1 running, 5 passed</sub> |
-| <sub>`CRSP972`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Cache service: actions/cache on the local service, earlier (owner)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-
-</details>
-
-</details>
 
 ## Needs you (3)
 
@@ -142,7 +86,7 @@ gantt
 
 </details>
 
-## Built, not released (6)
+## Built, not released (10)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -152,19 +96,25 @@ gantt
 | <sub>`CRSP861`</sub> | <sub>Jobs with services: containers fail in the pool (no docker)</sub> | <sub>30 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP922`</sub> | <sub>Linux job containers killed at git checkout (exit 137)</sub> | <sub>01 Jan ~23:00</sub> | <sub>—</sub> |
 | <sub>`CRSP929`</sub> | <sub>Port S3 cache switch in AWS setup (CRSP906 prototype)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP946`</sub> | <sub>Prune old release images on machines</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
-| <sub>`CRSP995`</sub> | <sub>RELEASE-206: registry activity, builds push, restart audit, volumes and images</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP966`</sub> | <sub>Disk: empty the pool home after the last job, HOME per job</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP967`</sub> | <sub>Disk: measure the home, home_full reason, 5 GB stop line</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP968`</sub> | <sub>Disk: read the right disk on Windows and Linux, disk_unknown</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP971`</sub> | <sub>Cache service: crsp-cache container, job token, partitions, 12 GiB cap</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP972`</sub> | <sub>Cache service: actions/cache on the local service, earlier (owner)</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
+| <sub>`CRSP997`</sub> | <sub>RELEASE-207: disk home, cache service</sub> | <sub>02 Jan</sub> | <sub>—</sub> |
 | <sub>`LOOK464`</sub> | <sub>Console port 2: prototype LOOK446-LOOK461</sub> | <sub>18 Dec</sub> | <sub>—</sub> |
 
 </details>
 
-## Shipped in the last 48 hours (97)
+## Shipped in the last 48 hours (99)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP946`</sub> | <sub>Prune old release images on machines</sub> | <sub>CRSP995</sub> | <sub>02 Jan 19:44</sub> |
+| <sub>`CRSP995`</sub> | <sub>RELEASE-206: registry activity, builds push, restart audit, volumes and images</sub> | <sub>RELEASE-206</sub> | <sub>02 Jan 19:44</sub> |
 | <sub>`CRSP942`</sub> | <sub>Registry: wire the image push from builds</sub> | <sub>CRSP995</sub> | <sub>02 Jan 19:43</sub> |
 | <sub>`CRSP943`</sub> | <sub>Activity: say the machine restarted, ignore small memory change</sub> | <sub>CRSP995</sub> | <sub>02 Jan 19:43</sub> |
 | <sub>`CRSP947`</sub> | <sub>Registry spec and empty Images page: say builds are not pushed yet</sub> | <sub>CRSP995</sub> | <sub>02 Jan 19:43</sub> |
@@ -272,7 +222,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>37</sub> | <sub>10</sub> | <sub>912</sub> | <sub>1024</sub> | <sub>95%</sub> |
+| <sub>project</sub> | <sub>36</sub> | <sub>9</sub> | <sub>914</sub> | <sub>1024</sub> | <sub>95%</sub> |
 | <sub>[look](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-console-look.html)</sub> | <sub>0</sub> | <sub>1</sub> | <sub>499</sub> | <sub>511</sub> | <sub>99%</sub> |
 | <sub>[operations](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-install-update-and-operations.html)</sub> | <sub>3</sub> | <sub>0</sub> | <sub>139</sub> | <sub>153</sub> | <sub>98%</sub> |
 | <sub>[handover](https://github.com/luis-mc/ci-runners-shared-pool/blob/main/docs/project/feature-runner-pool-handover.html)</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
