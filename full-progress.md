@@ -99,7 +99,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP923`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>02 Jan</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 09:14 UTC, 55 min old</sub> |
+| <sub>`CRSP923`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Plugin config update 1.102.0 / 2.50.3 (own release)</sub> | <sub>02 Jan</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 09:14 UTC, 56 min old</sub> |
 
 </details>
 
