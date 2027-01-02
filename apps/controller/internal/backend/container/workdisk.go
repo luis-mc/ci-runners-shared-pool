@@ -20,7 +20,7 @@ func (b *Backend) prepareHome(ctx context.Context, pool string, uid int, image s
 	if uid == 0 {
 		uid = JobUID
 	}
-	if err := b.step(ctx, "pool home volume", HomeVolumeArgs(pool), ""); err != nil {
+	if err := b.step(ctx, "pool home volume", b.withController(HomeVolumeArgs(pool)), ""); err != nil {
 		return err
 	}
 	return b.step(ctx, "pool home owner", HomeOwnArgs(pool, uid, image), "")
@@ -55,6 +55,9 @@ func (b *Backend) checkWorkDisk(ctx context.Context) error {
 // use after all) keeps it. It takes the backend lock, so no start is half way between making a
 // volume and making its container. It returns the names it removed.
 func (b *Backend) SweepJobVolumes(ctx context.Context) ([]string, error) {
+	if !b.mayClean(ctx) {
+		return nil, nil
+	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	var gone []string
@@ -67,7 +70,7 @@ func (b *Backend) SweepJobVolumes(ctx context.Context) ([]string, error) {
 			return gone, fmt.Errorf("docker volume ls: %s", b.redact(strings.TrimSpace(res.Stderr)))
 		}
 		for _, v := range strings.Fields(res.Stdout) {
-			if !strings.HasPrefix(v, "crsp-") {
+			if !strings.HasPrefix(v, "crsp-") || v == LockVolume || b.foreign(ctx, "volume", v) {
 				continue
 			}
 			r, err := b.run(ctx, "volume", "rm", v)

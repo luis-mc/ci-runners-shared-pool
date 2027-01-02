@@ -116,7 +116,10 @@ func (h *Host) RemoveContainers(ctx context.Context) (int, error) {
 			ids[id] = true
 		}
 	}
-	return h.dockerRemove(ctx, ids, []string{"rm", "-f", "-v"})
+	n, err := h.dockerRemove(ctx, ids, []string{"rm", "-f", "-v"})
+	// The machine lock of the containers (CRSP979); none is no error.
+	_, _ = h.exec()(ctx, "docker", "volume", "rm", "crsp-controller-lock")
+	return n, err
 }
 
 // RemoveImages removes the runner images crsp made (crsp-*).

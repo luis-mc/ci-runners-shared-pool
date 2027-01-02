@@ -101,7 +101,7 @@ func (b *Backend) liveLimitsMB(ctx context.Context) (int, error) {
 
 // removeIdlePool deletes an idle pool container and gives its CPUs back.
 func (b *Backend) removeIdlePool(ctx context.Context, name string) bool {
-	if !b.poolIdle(ctx, name) {
+	if !b.poolIdle(ctx, name) || b.foreign(ctx, "inspect", name) {
 		return false
 	}
 	res, err := b.run(ctx, "rm", "-f", name)
@@ -330,6 +330,9 @@ func (b *Backend) WatchPairs(ctx context.Context) (removed map[string]string, er
 		}
 		if why == "" {
 			continue
+		}
+		if x.jobExists && b.foreign(ctx, "inspect", DockerJobName(k)) {
+			continue // the pair of another controller (CRSP979)
 		}
 		if rerr := b.removePair(context.WithoutCancel(ctx), k); rerr != nil && !errors.Is(rerr, ErrNoEngine) {
 			b.log("watch", "could not remove the Docker pair "+k+": "+rerr.Error())

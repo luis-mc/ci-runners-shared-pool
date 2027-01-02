@@ -350,6 +350,7 @@ func Run(ctx context.Context, cfg Config) error {
 		if err != nil {
 			return err // the secret store is down: fail closed
 		}
+		container.ThisController.Set(id) // pool containers carry it (CRSP979)
 		err = runSession(ctx, cfg, key, id, pin)
 		switch {
 		case ctx.Err() != nil:

@@ -11001,3 +11001,13 @@ Words of the pane *Start time* on the Overview of a machine that starts Windows 
 | Table title | Latest starts |
 | Table columns | Started; Job; Repository; Disk; Create; Network; Boot; Runner; Total |
 | Runner kind of a Hyper-V runner | Ephemeral VM |
+
+## Wait reasons of a pool container, CRSP970 and CRSP979
+
+The reason a queued job shows when the machine holds it back. No button: the job starts by itself, except where the line says what to do.
+
+| Where | Words |
+|---|---|
+| A fork's job could write the cache, and jobs still run | a fork's job could write the cache of this repository; it is cleared when the running jobs end, and then this job starts |
+| The cache could not be cleared | the cache a fork's job could write is not cleared yet: {reason} |
+| Another agent holds the machine | other_controller: another crsp agent runs container jobs on this machine. Stop that agent, then run: docker volume rm crsp-controller-lock |

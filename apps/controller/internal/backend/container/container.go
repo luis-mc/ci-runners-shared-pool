@@ -39,6 +39,9 @@ var (
 
 // Config is what the backend is built with.
 type Config struct {
+	// ControllerID gives the id of this agent and the ids before it (CRSP979);
+	// nil labels and locks nothing.
+	ControllerID func() (id string, former []string)
 	// Dockerfile and BuildContext build the base image (images/linux-base)
 	// from a folder that is already there. They win over Assets.
 	Dockerfile   string
@@ -307,6 +310,10 @@ func (b *Backend) Start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	if err != nil {
 		return backend.Handle{}, err
 	}
+	// One agent runs the containers of a machine (CRSP979).
+	if err := b.claimLock(ctx); err != nil {
+		return backend.Handle{}, err
+	}
 	if WantsDockerPair(r) {
 		return b.startDockerJob(ctx, r, cfg)
 	}
@@ -541,7 +548,9 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 		if err != nil {
 			return err
 		}
-		if stale {
+		// This agent holds the lock, so a container of another controller is a
+		// left one: it is made again as this one's (CRSP979).
+		if stale || b.foreign(ctx, "inspect", name) {
 			busy, err := b.busy(ctx, name)
 			if err != nil {
 				return err
@@ -596,6 +605,7 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 	}
 	p.DNS = b.ProbeDNS(ctx, p.ImageTag).Servers
 	args, err := RunArgs(p)
+	args = b.withController(args)
 	if err != nil {
 		b.unpin(name)
 		return err
@@ -876,6 +886,7 @@ func DefaultConfig() Config {
 		Limits:       Limits{CPUs: DefaultPoolCPUs(runtime.NumCPU(), os.Getenv)},
 		CacheRoot:    cacheRoot,
 		CacheRootOld: cacheOld,
+		ControllerID: ThisController.Current,
 		KVMProbe:     ProbeKVM,
 		DiskFree:     HostDiskFree(filepath.Join(root, "crsp")),
 		// The default CPU budget of a machine is 60% of its CPUs (machines

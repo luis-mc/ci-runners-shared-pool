@@ -153,6 +153,9 @@ func (b *Backend) unpinPool(pool string) {
 }
 
 func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag string, res *RefreshResult) error {
+	if err := b.claimLock(ctx); err != nil {
+		return err
+	}
 	uid, err := b.identity(ctx, pool)
 	if err != nil {
 		return err
@@ -198,7 +201,7 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 	newKey := keyOf(newTag)
 	args, err := b.poolArgs(ctx, owner, repo, pool, uid, newTag, newKey, keep)
 	if err == nil {
-		err = b.step(ctx, "pool create", args, "")
+		err = b.step(ctx, "pool create", b.withController(args), "")
 	}
 	if err != nil {
 		b.unpinPool(pool)
@@ -212,7 +215,7 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 	// The new container did not start. Put the old image back.
 	oargs, oerr := b.poolArgs(ctx, owner, repo, pool, uid, ImageTag(oldKey), oldKey, keep)
 	if oerr == nil {
-		oerr = b.step(ctx, "pool create", oargs, "")
+		oerr = b.step(ctx, "pool create", b.withController(oargs), "")
 	}
 	if oerr != nil {
 		b.unpinPool(pool)

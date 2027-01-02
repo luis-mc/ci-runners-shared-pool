@@ -212,12 +212,14 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 	cfg := func() WatchConfig { w.mu.Lock(); defer w.mu.Unlock(); return w.config() }()
 	stats := b.readStats(ctx)
 	var use []PoolUse
+	// An agent that does not hold the machine lock only reads (CRSP979).
+	clean := b.mayClean(ctx)
 	seen := map[string]bool{}
 	for _, r := range rows {
 		if IsDockerJobContainer(r.name) {
 			continue // a pair is not a pool: it is never started again, and WatchPairs looks after it
 		}
-		if b.removeAfterIdle(ctx, r.name, now) {
+		if clean && b.removeAfterIdle(ctx, r.name, now) {
 			continue
 		}
 		seen[r.name] = true
@@ -237,7 +239,7 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 			b.markRunning(r.name, now)
 		} else {
 			b.dropSpin(r.name)
-			if cfg.AutoStartOn {
+			if cfg.AutoStartOn && clean && !b.foreign(ctx, "inspect", r.name) {
 				b.autoStart(ctx, r.name, now, cfg)
 			}
 		}
@@ -265,8 +267,8 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 		}
 	}
 	w.usage, w.usedAt, w.failed = use, now, ""
-	adopt := !w.adopted
-	w.adopted = true
+	adopt := clean && !w.adopted
+	w.adopted = w.adopted || clean
 	w.mu.Unlock()
 	if adopt { // the first pass after the agent started
 		if gone, err := b.SweepJobVolumes(ctx); err != nil {
@@ -277,6 +279,9 @@ func (b *Backend) WatchPools(ctx context.Context) error {
 		for _, bad := range b.adoptPairs(ctx) {
 			b.log("watch", "a Docker pair keeps running but its CPUs were not adopted: "+bad)
 		}
+	}
+	if !clean {
+		return nil
 	}
 	b.sweepLanes(ctx)
 	if _, err := b.WatchPairs(ctx); err != nil {

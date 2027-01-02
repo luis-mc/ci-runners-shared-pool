@@ -427,6 +427,7 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 		return h, se
 	}
 	jobArgs, err := RunArgs(p)
+	jobArgs = b.withController(jobArgs)
 	if err != nil {
 		rollback()
 		return h, err
@@ -448,7 +449,7 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 		return h, err
 	}
 	for _, v := range VolumeArgs(key, uid, jobMB) {
-		if err := b.step(ctx, "pair volume", v, ""); err != nil {
+		if err := b.step(ctx, "pair volume", b.withController(v), ""); err != nil {
 			return fail(err)
 		}
 	}
@@ -458,7 +459,7 @@ func (b *Backend) startDockerJob(ctx context.Context, r backend.RunnerSpec, cfg 
 	if err := b.step(ctx, "pair job container", jobArgs, ""); err != nil {
 		return fail(err)
 	}
-	if err := b.step(ctx, "pair daemon container", daemonArgs, ""); err != nil {
+	if err := b.step(ctx, "pair daemon container", b.withController(daemonArgs), ""); err != nil {
 		return fail(err)
 	}
 	unlock() // the wait for the daemon holds no lock: other starts go on
