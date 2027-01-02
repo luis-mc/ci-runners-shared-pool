@@ -14,7 +14,8 @@ const KEY = 'crsp-proto-s3';
 type Mode = 'off' | 'on' | 'new' | 'kept';
 const asked = new URL(window.location.href).searchParams.get('s3');
 try {
-  if (asked === 'on' || asked === 'new' || asked === 'kept') window.sessionStorage.setItem(KEY, asked);
+  if (asked === 'on' || asked === 'new' || asked === 'kept')
+    window.sessionStorage.setItem(KEY, asked);
   else if (asked === 'off') window.sessionStorage.removeItem(KEY);
 } catch {
   // No storage: the switch then holds for this load only.
@@ -30,7 +31,8 @@ function mode(): Mode {
 
 const GB = 1024 ** 3;
 const real = (): number => performance.now();
-const ago = (minutes: number): string => new Date(Date.now() - minutes * 60000).toISOString();
+const ago = (minutes: number): string =>
+  new Date(Date.now() - minutes * 60000).toISOString();
 
 export interface CachePart {
   name: string;
@@ -122,17 +124,21 @@ function view(): AwsCache {
 export function installAwsCache(mock: Mock): void {
   mock
     .on('GET', '/api/v1/aws/cache', () => view())
-    .on('PUT', '/api/v1/aws/cache', (c: { body?: { enabled?: boolean; cap_gb?: number; expire_days?: number } }) => {
-      const x = inner();
-      const b = c.body ?? {};
-      if (typeof b.cap_gb === 'number') x.cap_gb = b.cap_gb;
-      if (typeof b.expire_days === 'number') x.expire_days = b.expire_days;
-      if (typeof b.enabled === 'boolean') {
-        if (b.enabled && !x.made) x.makingAt = real();
-        x.enabled = b.enabled;
-      }
-      return view();
-    })
+    .on(
+      'PUT',
+      '/api/v1/aws/cache',
+      (c: { body?: { enabled?: boolean; cap_gb?: number; expire_days?: number } }) => {
+        const x = inner();
+        const b = c.body ?? {};
+        if (typeof b.cap_gb === 'number') x.cap_gb = b.cap_gb;
+        if (typeof b.expire_days === 'number') x.expire_days = b.expire_days;
+        if (typeof b.enabled === 'boolean') {
+          if (b.enabled && !x.made) x.makingAt = real();
+          x.enabled = b.enabled;
+        }
+        return view();
+      },
+    )
     .on('POST', '/api/v1/aws/cache/empty', () => {
       inner().emptyAt = real();
       return view();

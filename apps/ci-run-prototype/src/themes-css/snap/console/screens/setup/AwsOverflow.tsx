@@ -32,7 +32,12 @@ import { useSession } from '../../auth/session';
 import { Ask, Load } from '../common';
 import { AwsCachePane } from './AwsCache';
 import { WHERE_PATH } from '../crsp/common/paths';
-import { placeOf, placesGet, placesPut, usePlaces } from '../crsp/setup/configuration/placesApi';
+import {
+  placeOf,
+  placesGet,
+  placesPut,
+  usePlaces,
+} from '../crsp/setup/configuration/placesApi';
 import {
   awsDelete,
   awsGet,
@@ -58,7 +63,8 @@ export const AWS_OVERFLOW_WORDS = {
   ],
   externalId: 'External ID',
   roleArn: 'Role ARN',
-  roleArnHelp: 'It looks like arn:aws:iam::123456789012:role/crsp-overflow, with your own 12 digit account number.',
+  roleArnHelp:
+    'It looks like arn:aws:iam::123456789012:role/crsp-overflow, with your own 12 digit account number.',
   connect: 'Connect AWS',
   connecting: 'Connecting',
   disconnect: 'Disconnect AWS',
@@ -76,7 +82,8 @@ export const AWS_OVERFLOW_WORDS = {
   totalMinutes: 'Minutes for all repositories a month',
   totalMinutesHelp:
     '0 means no limit. Counted over all repositories together. When they are used, the next place is tried.',
-  capHelp: 'In dollars. 0 means no limit. At the limit crsp starts no new machine and tries the next place, then waits. It warns at 75 and 90 percent.',
+  capHelp:
+    'In dollars. 0 means no limit. At the limit crsp starts no new machine and tries the next place, then waits. It warns at 75 and 90 percent.',
   nowTitle: 'AWS machines now',
   empty: 'No AWS machine is running.',
   emptyHelp: 'A machine appears here when a job leaves your machines and AWS takes it.',
@@ -85,13 +92,21 @@ export const AWS_OVERFLOW_WORDS = {
   // LOOK408 (D746): an account is connected while AWS is off as a place.
   persistent: 'To keep a machine in the pool, add a Persistent AWS machine.',
   persistentLink: 'Add a Persistent AWS machine',
-  offConnected: 'AWS is off in Where jobs run, so no job goes to it. The account stays connected.',
+  offConnected:
+    'AWS is off in Where jobs run, so no job goes to it. The account stays connected.',
   kept: 'Each one is a virtual machine for one job. Nothing is kept between jobs.',
 } as const;
 
 const SIZES: readonly OverflowSize[] = ['small', 'medium', 'large'];
-const SIZE_NAME: Record<OverflowSize, string> = { small: 'small', medium: 'medium', large: 'large' };
-const STATE: Record<AwsInstance['state'], { kind: 'waiting' | 'running' | 'off'; word: string }> = {
+const SIZE_NAME: Record<OverflowSize, string> = {
+  small: 'small',
+  medium: 'medium',
+  large: 'large',
+};
+const STATE: Record<
+  AwsInstance['state'],
+  { kind: 'waiting' | 'running' | 'off'; word: string }
+> = {
   starting: { kind: 'waiting', word: 'starting' },
   running: { kind: 'running', word: 'running' },
   ending: { kind: 'off', word: 'ending' },
@@ -110,7 +125,13 @@ const columns: Column<AwsInstance>[] = [
   { id: 'cost', header: 'Cost so far', cell: (i) => `$${i.cost_usd.toFixed(2)}` },
 ];
 
-export function Connection({ data, onChanged }: { data: AwsOverflow; onChanged: () => void }) {
+export function Connection({
+  data,
+  onChanged,
+}: {
+  data: AwsOverflow;
+  onChanged: () => void;
+}) {
   const client = useClient();
   const session = useSession();
   const [arn, setArn] = useState('');
@@ -220,7 +241,8 @@ function Limits({
   const [repoMin, setRepoMin] = useState(savedMinutes.repo);
   const [totalMin, setTotalMin] = useState(savedMinutes.total);
   const [done, setDone] = useState(false);
-  const pending = JSON.stringify(draft) !== JSON.stringify(saved) ||
+  const pending =
+    JSON.stringify(draft) !== JSON.stringify(saved) ||
     cap !== savedCap ||
     repoMin !== savedMinutes.repo ||
     totalMin !== savedMinutes.total;
@@ -229,7 +251,9 @@ function Limits({
     setDone(false);
     await awsPut(client, '/api/v1/aws/overflow', draft);
     await placesPut(client, {
-      places: { aws: { limit_usd: cap, cap_minutes: repoMin, total_cap_minutes: totalMin } },
+      places: {
+        aws: { limit_usd: cap, cap_minutes: repoMin, total_cap_minutes: totalMin },
+      },
     });
     setDone(true);
     onSaved();
@@ -244,7 +268,10 @@ function Limits({
           help={AWS_OVERFLOW_WORDS.regionHelp}
           value={draft.region}
           changed={changed('region')}
-          choices={catalog.regions.map((r) => ({ value: r.id, label: `${r.name}, ${r.id}` }))}
+          choices={catalog.regions.map((r) => ({
+            value: r.id,
+            label: `${r.name}, ${r.id}`,
+          }))}
           onChange={(v) => setDraft({ ...draft, region: v })}
         />
         {SIZES.map((s) => (
@@ -363,14 +390,20 @@ export function AwsOverflowSection() {
   // (D743). LOOK408 (D746): with an account connected the tab opens, and a note says the place is off.
   if (off && connected === false)
     return (
-      <Message tone="note" action={<LinkButton to={WHERE_PATH}>{AWS_OVERFLOW_WORDS.offLink}</LinkButton>}>
+      <Message
+        tone="note"
+        action={<LinkButton to={WHERE_PATH}>{AWS_OVERFLOW_WORDS.offLink}</LinkButton>}
+      >
         {AWS_OVERFLOW_WORDS.off}
       </Message>
     );
   return (
     <Stack>
       {off ? (
-        <Message tone="note" action={<LinkButton to={WHERE_PATH}>{AWS_OVERFLOW_WORDS.offLink}</LinkButton>}>
+        <Message
+          tone="note"
+          action={<LinkButton to={WHERE_PATH}>{AWS_OVERFLOW_WORDS.offLink}</LinkButton>}
+        >
           {AWS_OVERFLOW_WORDS.offConnected}
         </Message>
       ) : null}

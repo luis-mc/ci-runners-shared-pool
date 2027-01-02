@@ -194,8 +194,12 @@ function ImagesBody({
           The registry is cleaning up. Machines can pull; new images wait until it ends.
         </Message>
       ) : null}
-      {clean.busy ? <Message tone="note">Cleaning up the images nobody uses.</Message> : null}
-      {clean.error ? <Message tone="problem">{`Could not clean up. ${clean.error}`}</Message> : null}
+      {clean.busy ? (
+        <Message tone="note">Cleaning up the images nobody uses.</Message>
+      ) : null}
+      {clean.error ? (
+        <Message tone="problem">{`Could not clean up. ${clean.error}`}</Message>
+      ) : null}
       <WindowsBasePane />
       <Text tone="muted">
         {`${upToDate} of ${images.length} images up to date. crsp keeps images and caches in ${formatSize(shareBytes)} of the controller's disk and removes the least used first.`}
@@ -222,7 +226,10 @@ function ImagesBody({
                       onPress: () =>
                         void navigate(`/pool/configuration/registry/${i.id}/replace`),
                     }
-                  : { onPress: () => void navigate(`/pool/configuration/registry/${i.id}`) },
+                  : {
+                      onPress: () =>
+                        void navigate(`/pool/configuration/registry/${i.id}`),
+                    },
             }}
           />
         )}

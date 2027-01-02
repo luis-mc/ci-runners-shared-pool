@@ -2,7 +2,8 @@
 // seconds (t = 0 is 07:53:32). A machine may be offline or draining in a time window. `data.ts` re-exports all of
 // this, so other pages import from './data'.
 
-export type Backend = 'container' | 'tart-vm' | 'host' | 'native' | 'kvm-vm' | 'hyperv-vm';
+export type Backend =
+  'container' | 'tart-vm' | 'host' | 'native' | 'kvm-vm' | 'hyperv-vm';
 export type MachineState = 'online' | 'draining' | 'offline';
 
 export interface RunnerDef {
@@ -94,11 +95,27 @@ export const MACHINES: readonly MachineDef[] = [
       ),
       // LOOK394: two kept Windows runners (Largest job Medium), so Windows jobs run beside the Linux ones from the start.
       ...[1298241101, 1298241102].map((id, i) =>
-        rn('gameroompc', 'native', i + 7, id, 'native', ['windows', 'x64'], 'Windows service; D:\\work wiped before each job'),
+        rn(
+          'gameroompc',
+          'native',
+          i + 7,
+          id,
+          'native',
+          ['windows', 'x64'],
+          'Windows service; D:\\work wiped before each job',
+        ),
       ),
       // CRSP921: the Windows VM backend (RELEASE-195, off by default): a Hyper-V VM made from the image for each job. Its page shows
       // the start stage times.
-      rn('gameroompc', 'vm', 9, 1298241201, 'hyperv-vm', ['windows', 'x64', 'hyperv'], 'Windows 11 VM on Hyper-V, made from the image for each job and deleted after it'),
+      rn(
+        'gameroompc',
+        'vm',
+        9,
+        1298241201,
+        'hyperv-vm',
+        ['windows', 'x64', 'hyperv'],
+        'Windows 11 VM on Hyper-V, made from the image for each job and deleted after it',
+      ),
     ],
     base: { memory: 41, cpu: 8 },
     perJob: { memory: 7, cpu: 6 },
@@ -284,7 +301,15 @@ export const MACHINES: readonly MachineDef[] = [
     backendText: 'Native Windows services',
     labels: ['windows', 'x64'],
     runners: [1, 2].map((n) =>
-      rn('studiopc', 'native', n, 1298240500 + n, 'native', ['windows', 'x64'], 'Windows service; D:\\work wiped before each job'),
+      rn(
+        'studiopc',
+        'native',
+        n,
+        1298240500 + n,
+        'native',
+        ['windows', 'x64'],
+        'Windows service; D:\\work wiped before each job',
+      ),
     ),
     base: { memory: 24, cpu: 5 },
     perJob: { memory: 20, cpu: 15 },
@@ -309,10 +334,26 @@ export const MACHINES: readonly MachineDef[] = [
     labels: ['linux', 'x64'],
     runners: [
       ...[1, 2, 3, 4].map((n) =>
-        rn('kvmhost', 'docker', n, 1298240600 + n, 'container', ['linux', 'x64'], 'Docker container, cleaned before each job'),
+        rn(
+          'kvmhost',
+          'docker',
+          n,
+          1298240600 + n,
+          'container',
+          ['linux', 'x64'],
+          'Docker container, cleaned before each job',
+        ),
       ),
       ...[5, 6].map((n) => ({
-        ...rn('kvmhost', 'vm', n, 1298240600 + n, 'kvm-vm', ['windows', 'x64', 'kvm'], 'Windows VM on KVM, made from the image for each job and deleted after it'),
+        ...rn(
+          'kvmhost',
+          'vm',
+          n,
+          1298240600 + n,
+          'kvm-vm',
+          ['windows', 'x64', 'kvm'],
+          'Windows VM on KVM, made from the image for each job and deleted after it',
+        ),
         os: 'windows' as const,
       })),
     ],
@@ -378,7 +419,10 @@ export const GITHUB_HOSTED = 'github';
 export const machineLabel = (id: string): string => machineById(id)?.name ?? id;
 
 export function machineById(id: string): MachineDef | undefined {
-  return MACHINES.find((m) => m.id === id) ?? (id === 'github' ? GITHUB_HOSTED_MACHINE : undefined);
+  return (
+    MACHINES.find((m) => m.id === id) ??
+    (id === 'github' ? GITHUB_HOSTED_MACHINE : undefined)
+  );
 }
 
 export function machineWindowAt(m: MachineDef, t: number): MachineWindow | undefined {

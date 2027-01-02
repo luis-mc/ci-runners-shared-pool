@@ -36,11 +36,14 @@ export const AWS_CACHE_WORDS = {
   lead: 'Off: each AWS machine starts with no caches and downloads and builds everything again. On: crsp keeps the caches in a bucket in your AWS account. A new machine copies them in when it starts, and copies changes back when its job ends.',
   switchLabel: 'Keep caches in an S3 bucket',
   switchHelp: 'Off until you turn it on.',
-  keeps: 'It keeps git copies of your repositories, downloaded dependencies and build caches. It keeps no job logs, no secrets and no artifacts.',
+  keeps:
+    'It keeps git copies of your repositories, downloaded dependencies and build caches. It keeps no job logs, no secrets and no artifacts.',
   bucket: 'Bucket',
-  bucketNote: 'crsp makes it in your account and the region above, private and encrypted, with the tag crsp-controller.',
+  bucketNote:
+    'crsp makes it in your account and the region above, private and encrypted, with the tag crsp-controller.',
   cap: 'Size limit',
-  capHelp: 'When the bucket is bigger, crsp deletes the oldest files first. 0 is not allowed.',
+  capHelp:
+    'When the bucket is bigger, crsp deletes the oldest files first. 0 is not allowed.',
   expire: 'Delete files not used for',
   expireHelp: 'Files nobody read for this many days are deleted by S3.',
   cost: (cap: number) =>
@@ -82,11 +85,15 @@ export const AWS_CACHE_WORDS = {
   saved: 'Cache in S3 saved.',
 } as const;
 
-const blockedOf = (can: boolean, whyNot: string | undefined): string | undefined => (can ? undefined : whyNot);
+const blockedOf = (can: boolean, whyNot: string | undefined): string | undefined =>
+  can ? undefined : whyNot;
 
 export function AwsCachePane() {
   const client = useClient();
-  const { result, reload } = useLoad(() => awsGet<AwsCache>(client, '/api/v1/aws/cache'), [client]);
+  const { result, reload } = useLoad(
+    () => awsGet<AwsCache>(client, '/api/v1/aws/cache'),
+    [client],
+  );
   // The bucket is made and emptied while the page is open.
   useEffect(() => {
     const t = setInterval(reload, 2000);
@@ -105,14 +112,19 @@ function CacheBody({ saved, onChanged }: { saved: AwsCache; onChanged: () => voi
   const W = AWS_CACHE_WORDS;
   const client = useClient();
   const session = useSession();
-  const blocked = blockedOf(session.can('owner'), session.can('owner') ? undefined : session.whyNot('owner'));
+  const blocked = blockedOf(
+    session.can('owner'),
+    session.can('owner') ? undefined : session.whyNot('owner'),
+  );
   const [on, setOn] = useState(saved.enabled);
   const [cap, setCap] = useState(saved.cap_gb);
   const [days, setDays] = useState(saved.expire_days);
   const [asking, setAsking] = useState<'on' | 'off' | 'empty' | undefined>(undefined);
   const [done, setDone] = useState(false);
   // Follow what is saved when it changes under the page (not an effect that undoes an early click).
-  const [seen, setSeen] = useState(`${saved.enabled}|${saved.cap_gb}|${saved.expire_days}`);
+  const [seen, setSeen] = useState(
+    `${saved.enabled}|${saved.cap_gb}|${saved.expire_days}`,
+  );
   const now = `${saved.enabled}|${saved.cap_gb}|${saved.expire_days}`;
   if (seen !== now) {
     setSeen(now);
@@ -120,11 +132,16 @@ function CacheBody({ saved, onChanged }: { saved: AwsCache; onChanged: () => voi
     setCap(saved.cap_gb);
     setDays(saved.expire_days);
   }
-  const pending = on !== saved.enabled || cap !== saved.cap_gb || days !== saved.expire_days;
+  const pending =
+    on !== saved.enabled || cap !== saved.cap_gb || days !== saved.expire_days;
   const busyState = saved.state === 'making' || saved.state === 'emptying';
   const save = useCommand(async () => {
     setDone(false);
-    await awsPut(client, '/api/v1/aws/cache', { enabled: on, cap_gb: cap, expire_days: days });
+    await awsPut(client, '/api/v1/aws/cache', {
+      enabled: on,
+      cap_gb: cap,
+      expire_days: days,
+    });
     setAsking(undefined);
     setDone(true);
     onChanged();
@@ -189,7 +206,9 @@ function CacheBody({ saved, onChanged }: { saved: AwsCache; onChanged: () => voi
         </Stack>
       ) : null}
       {kept ? (
-        <Message tone="note">{W.keptNote(saved.bucket, formatSize(saved.size_bytes))}</Message>
+        <Message tone="note">
+          {W.keptNote(saved.bucket, formatSize(saved.size_bytes))}
+        </Message>
       ) : null}
       {saved.enabled && saved.state !== 'off' ? (
         <Stack>
@@ -208,15 +227,25 @@ function CacheBody({ saved, onChanged }: { saved: AwsCache; onChanged: () => voi
               },
               {
                 name: W.lastBack,
-                value: saved.last_push_at ? <DateTime value={saved.last_push_at} /> : W.none,
+                value: saved.last_push_at ? (
+                  <DateTime value={saved.last_push_at} />
+                ) : (
+                  W.none
+                ),
               },
               {
                 name: W.lastIn,
-                value: saved.last_pull_at ? <DateTime value={saved.last_pull_at} /> : W.none,
+                value: saved.last_pull_at ? (
+                  <DateTime value={saved.last_pull_at} />
+                ) : (
+                  W.none
+                ),
               },
             ]}
           />
-          {!saved.last_push_at && saved.state === 'ready' ? <Text tone="muted">{W.noneHelp}</Text> : null}
+          {!saved.last_push_at && saved.state === 'ready' ? (
+            <Text tone="muted">{W.noneHelp}</Text>
+          ) : null}
           <MeterList label={W.partsTitle}>
             <LevelBar
               label={W.used}
@@ -287,7 +316,14 @@ function CacheBody({ saved, onChanged }: { saved: AwsCache; onChanged: () => voi
         busyLabel={asking === 'off' ? W.turningOff : W.turningOn}
         q={
           asking === 'on'
-            ? { items: W.turnOnItems(saved.bucket, saved.region, `$${(cap * USD_PER_GB_MONTH).toFixed(2)}`), waitsFor: [] }
+            ? {
+                items: W.turnOnItems(
+                  saved.bucket,
+                  saved.region,
+                  `$${(cap * USD_PER_GB_MONTH).toFixed(2)}`,
+                ),
+                waitsFor: [],
+              }
             : asking === 'off'
               ? { items: W.turnOffItems(saved.bucket), waitsFor: [] }
               : undefined
@@ -301,7 +337,11 @@ function CacheBody({ saved, onChanged }: { saved: AwsCache; onChanged: () => voi
         title={W.emptyTitle}
         action={W.emptyAction}
         busyLabel={W.emptyBusy}
-        q={asking === 'empty' ? { items: W.emptyItems(formatSize(saved.size_bytes)), waitsFor: [] } : undefined}
+        q={
+          asking === 'empty'
+            ? { items: W.emptyItems(formatSize(saved.size_bytes)), waitsFor: [] }
+            : undefined
+        }
         busy={empty.busy}
         error={empty.error}
         onCancel={() => setAsking(undefined)}

@@ -29,7 +29,11 @@ import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
 import { awsGet, awsPost } from '../setup/awsApi';
-import type { BaseState, WindowsBase, WindowsBases } from '../../../../demo/proto/winbase';
+import type {
+  BaseState,
+  WindowsBase,
+  WindowsBases,
+} from '../../../../demo/proto/winbase';
 
 export const WINDOWS_BASE_WORDS = {
   title: 'Windows bases',
@@ -58,7 +62,8 @@ export const WINDOWS_BASE_WORDS = {
     failed: 'Error',
   },
   progress: (done: string, total: string) => `${done} of ${total} downloaded`,
-  imported: (done: string, total: string) => `${done} of ${total} copied to the controller`,
+  imported: (done: string, total: string) =>
+    `${done} of ${total} copied to the controller`,
   building: 'Takes 45 to 90 minutes. You can leave this page.',
   expiring: 'Download a new one; jobs move to it after it passes a test.',
   expired: 'Jobs on this image may stop partway.',
@@ -80,7 +85,8 @@ export const WINDOWS_BASE_WORDS = {
   have: 'You already have the evaluation.',
   evaluationNote:
     'crsp downloads the evaluation from Microsoft, about 5.6 GB. It works for 180 days and needs no key.',
-  ownNote: "For a licensed copy. crsp imports the file: it copies it to the controller's disk, 5 to 9 GB.",
+  ownNote:
+    "For a licensed copy. crsp imports the file: it copies it to the controller's disk, 5 to 9 GB.",
   fileLabel: 'Your ISO file',
   choose: 'Choose ISO file',
   hash: 'Short hash',
@@ -178,7 +184,11 @@ function Body({ data, onChanged }: { data: WindowsBases; onChanged: () => void }
         then: press(
           b,
           'stop',
-          b.state === 'downloading' ? W.stop : b.state === 'importing' ? W.stopImport : W.stopBuild,
+          b.state === 'downloading'
+            ? W.stop
+            : b.state === 'importing'
+              ? W.stopImport
+              : W.stopBuild,
           W.stopping,
         ),
       };
@@ -203,7 +213,8 @@ function Body({ data, onChanged }: { data: WindowsBases; onChanged: () => void }
     const left = Math.round((Date.parse(b.eval_ends_at) - now) / 86_400_000);
     return (
       <>
-        <DateTime value={b.eval_ends_at} />, {left < 0 ? W.daysAgo(-left) : W.daysLeft(left)}
+        <DateTime value={b.eval_ends_at} />,{' '}
+        {left < 0 ? W.daysAgo(-left) : W.daysLeft(left)}
       </>
     );
   };
@@ -231,7 +242,11 @@ function Body({ data, onChanged }: { data: WindowsBases; onChanged: () => void }
       <Stack>
         <Status kind={KIND[b.state]} word={W.states[b.state]} />
         {moving ? (
-          <Progress label={W.states[b.state]} value={Math.round((done / total) * 100)} max={100} />
+          <Progress
+            label={W.states[b.state]}
+            value={Math.round((done / total) * 100)}
+            max={100}
+          />
         ) : null}
         {b.state === 'building' ? <Progress label={W.states.building} /> : null}
         {note ? <Text tone="muted">{note}</Text> : null}
@@ -309,8 +324,15 @@ function Body({ data, onChanged }: { data: WindowsBases; onChanged: () => void }
           />
           {source === 'own' ? (
             <Stack>
-              <FileField label={W.fileLabel} accept=".iso" chooseLabel={W.choose} onChange={setFile} />
-              {file ? <Facts items={[{ name: W.hash, value: <Code>b71f9c2e</Code> }]} /> : null}
+              <FileField
+                label={W.fileLabel}
+                accept=".iso"
+                chooseLabel={W.choose}
+                onChange={setFile}
+              />
+              {file ? (
+                <Facts items={[{ name: W.hash, value: <Code>b71f9c2e</Code> }]} />
+              ) : null}
               <Text tone="muted">{W.ownNote}</Text>
             </Stack>
           ) : (

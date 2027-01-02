@@ -50,10 +50,19 @@ export function exact<T>(o: Loose<T>): T {
 
 /** The repository ids of the controller: the position of the repository in the prototype's list (from 1). */
 /** LOOK408 (D747): two public repositories that have no runs yet, so the list shows both states of the Public repositories switch. */
-export const EXTRA_REPOS: readonly string[] = ['luis-mc/aboutme', 'luis-mc/wc26-sticker-tracker', ...PERSONA_FULL];
+export const EXTRA_REPOS: readonly string[] = [
+  'luis-mc/aboutme',
+  'luis-mc/wc26-sticker-tracker',
+  ...PERSONA_FULL,
+];
 const LISTED_REPOS: readonly string[] = [...RUN_REPOS, ...EXTRA_REPOS];
 /** The public repositories of the demo (the others are private). */
-export const PUBLIC_REPOS: readonly string[] = ['lan-link', 'aboutme', 'wc26-sticker-tracker', 'linux-ci'];
+export const PUBLIC_REPOS: readonly string[] = [
+  'lan-link',
+  'aboutme',
+  'wc26-sticker-tracker',
+  'linux-ci',
+];
 export const repoId = (repo: string): number => LISTED_REPOS.indexOf(repo) + 1;
 export const repoOfId = (id: number): string | undefined => LISTED_REPOS[id - 1];
 const owner = (repo: string) => repo.split('/')[0] ?? '';
@@ -452,7 +461,10 @@ export function baseSize(backend: string): 'small' | 'medium' | 'large' {
 }
 
 /** LOOK394 (D720): no runner starts with a Largest job above its machine's whole CI budget; it gets the largest size that fits. */
-export function fitSize(size: 'small' | 'medium' | 'large', machineId: string): 'small' | 'medium' | 'large' {
+export function fitSize(
+  size: 'small' | 'medium' | 'large',
+  machineId: string,
+): 'small' | 'medium' | 'large' {
   const m = MACHINES.find((x) => x.id === machineId);
   if (!m) return size;
   const cpus = Math.round((m.cores * cpuBudgetOf(m)) / 100);
@@ -480,7 +492,8 @@ export function machineLoad(m: MachineDef, t: number): Schemas['Load'] {
 /** LOOK372 (D646): a CI budget saved from the machine page (shares of the machine), kept for this page. */
 export const BUDGET_SAVED = new Map<string, { cpu: number; memory: number }>();
 export const cpuBudgetOf = (m: MachineDef) => BUDGET_SAVED.get(m.id)?.cpu ?? m.cpuBudget;
-export const memoryBudgetOf = (m: MachineDef) => BUDGET_SAVED.get(m.id)?.memory ?? m.memoryBudget;
+export const memoryBudgetOf = (m: MachineDef) =>
+  BUDGET_SAVED.get(m.id)?.memory ?? m.memoryBudget;
 
 export function apiMachine(
   m: MachineDef,
@@ -620,35 +633,40 @@ const AMBIENT_STEPS: readonly {
     name: 'GPU inference tests',
     labels: ['gpu'],
     machine: '',
-    text: () => 'No online runner has the labels self-hosted, gpu: add the label to a runner or change the workflow.',
+    text: () =>
+      'No online runner has the labels self-hosted, gpu: add the label to a runner or change the workflow.',
   },
   {
     reason: 'machine_drained',
     name: 'Windows installer',
     labels: ['windows', 'x64'],
     machine: 'winbuild',
-    text: () => 'Windows build box is not taking jobs: it is offline for a restart. The job starts when it is back.',
+    text: () =>
+      'Windows build box is not taking jobs: it is offline for a restart. The job starts when it is back.',
   },
   {
     reason: 'over_memory',
     name: 'E2E (memory heavy)',
     labels: ['linux', 'x64'],
     machine: 'gameroompc',
-    text: () => 'GameRoomPC has no room: memory is at 81% of its 80% budget. The job starts when the load falls.',
+    text: () =>
+      'GameRoomPC has no room: memory is at 81% of its 80% budget. The job starts when the load falls.',
   },
   {
     reason: 'reserved',
     name: 'Release build',
     labels: ['linux', 'x64'],
     machine: 'linuxsrv',
-    text: (repo) => `Linux server keeps its next free slot for an older job of ${repo.split('/').pop() ?? repo}.`,
+    text: (repo) =>
+      `Linux server keeps its next free slot for an older job of ${repo.split('/').pop() ?? repo}.`,
   },
   {
     reason: 'repository_parallel_limit',
     name: 'Lint and unit tests',
     labels: ['linux', 'x64'],
     machine: 'linuxsrv',
-    text: (repo) => `${repo} already has 2 jobs running, the most it may run at once. This one is next in the queue order.`,
+    text: (repo) =>
+      `${repo} already has 2 jobs running, the most it may run at once. This one is next in the queue order.`,
   },
   {
     reason: 'free_slot',
@@ -677,7 +695,10 @@ function ambientQueued(t: number): Schemas['Job'][] {
     // the job moved to step s at `at`; it was queued at its first step
     const def = AMBIENT_STEPS[s];
     if (!def || t < at || t >= at + AMBIENT_STEP) continue;
-    const repo = RUN_REPOS[((m % RUN_REPOS.length) + RUN_REPOS.length) % RUN_REPOS.length] ?? RUN_REPOS[0] ?? '';
+    const repo =
+      RUN_REPOS[((m % RUN_REPOS.length) + RUN_REPOS.length) % RUN_REPOS.length] ??
+      RUN_REPOS[0] ??
+      '';
     const id = 8100000 + m + 10;
     out.push(
       exact<Schemas['Job']>({
@@ -704,7 +725,10 @@ function ambientQueued(t: number): Schemas['Job'][] {
 
 export function apiOverview(t: number): Schemas['Overview'] {
   const jobs = jobsNow(t);
-  const queued = [...jobs.filter((v) => v.state === 'waiting').map(apiJob), ...ambientQueued(t)];
+  const queued = [
+    ...jobs.filter((v) => v.state === 'waiting').map(apiJob),
+    ...ambientQueued(t),
+  ];
   const running = jobs.filter((v) => v.state === 'running').map(apiJob);
   return exact<Schemas['Overview']>({
     machines: MACHINES.map((m) => apiMachine(m, t)),

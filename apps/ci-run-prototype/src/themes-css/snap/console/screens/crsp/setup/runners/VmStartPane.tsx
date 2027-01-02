@@ -81,13 +81,22 @@ export function VmStartPane({ report }: { report: VmStartReport }) {
               },
               { name: W.aim, value: secs(report.target_ms) },
               ...(longest
-                ? [{ name: W.longest, value: `${stageWord(longest.name)}, ${secs(longest.ms)}` }]
+                ? [
+                    {
+                      name: W.longest,
+                      value: `${stageWord(longest.name)}, ${secs(longest.ms)}`,
+                    },
+                  ]
                 : []),
               { name: W.basedOn, value: W.starts(report.count) },
             ]}
           />
           {few ? <Message tone="note">{W.few(report.count)}</Message> : null}
-          {over ? <Message tone="note">{W.slow(stageWord(report.slowest).toLowerCase())}</Message> : null}
+          {over ? (
+            <Message tone="note">
+              {W.slow(stageWord(report.slowest).toLowerCase())}
+            </Message>
+          ) : null}
           <MeterList label={W.whereTitle}>
             {report.stages.map((s) => (
               <LevelBar

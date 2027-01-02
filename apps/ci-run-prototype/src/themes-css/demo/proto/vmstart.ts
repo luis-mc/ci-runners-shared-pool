@@ -33,7 +33,8 @@ const KEY = 'crsp-proto-vmstart';
 type Mode = 'ok' | 'slow' | 'few' | 'none';
 const asked = new URL(window.location.href).searchParams.get('vmstart');
 try {
-  if (asked === 'slow' || asked === 'few' || asked === 'none') window.sessionStorage.setItem(KEY, asked);
+  if (asked === 'slow' || asked === 'few' || asked === 'none')
+    window.sessionStorage.setItem(KEY, asked);
   else if (asked === 'ok') window.sessionStorage.removeItem(KEY);
 } catch {
   // No storage: the switch then holds for this load only.
@@ -83,10 +84,21 @@ const median = (ds: number[]): number => {
 export function vmStartOf(_runner: string): VmStartReport | undefined {
   const m = mode();
   if (m === 'none')
-    return { known: false, count: 0, median_ms: 0, target_ms: TARGET_MS, slowest: '', stages: [], recent: [] };
+    return {
+      known: false,
+      count: 0,
+      median_ms: 0,
+      target_ms: TARGET_MS,
+      slowest: '',
+      stages: [],
+      recent: [],
+    };
   const base = m === 'slow' ? SLOW_MEDIAN : OK_MEDIAN;
   const recent: VmStartOne[] = WOBBLE.slice(0, m === 'few' ? 3 : 10).map((w, i) => {
-    const stages = ORDER.map((name, k) => ({ name, ms: Math.max(1, base[k]! + w[k]!) * 1000 }));
+    const stages = ORDER.map((name, k) => ({
+      name,
+      ms: Math.max(1, base[k]! + w[k]!) * 1000,
+    }));
     return {
       job: JOBS[i % JOBS.length]!,
       at: isoOf(-(1500 + i * 2100)),
@@ -99,7 +111,18 @@ export function vmStartOf(_runner: string): VmStartReport | undefined {
     name,
     ms: m === 'few' ? median(recent.map((r) => r.stages[k]!.ms)) : base[k]! * 1000,
   }));
-  const total = m === 'few' ? median(recent.map((r) => r.total_ms)) : stages.reduce((t, s) => t + s.ms, 0);
+  const total =
+    m === 'few'
+      ? median(recent.map((r) => r.total_ms))
+      : stages.reduce((t, s) => t + s.ms, 0);
   const slowest = stages.reduce((a, b) => (b.ms > a.ms ? b : a)).name;
-  return { known: true, count, median_ms: total, target_ms: TARGET_MS, slowest, stages, recent };
+  return {
+    known: true,
+    count,
+    median_ms: total,
+    target_ms: TARGET_MS,
+    slowest,
+    stages,
+    recent,
+  };
 }

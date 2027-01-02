@@ -94,9 +94,16 @@ function RunnerBodyView({
   const vmStart = vmStartOfRunner(r);
   // LOOK456 (D816): Overview, Settings, About, Issues. A tab with nothing to show is left out (no controls on an ephemeral runner, no jobs or
   // events are kept for a runner), the order of the rest stays and Issues is always last.
-  const tabIds = ['overview', ...(persistent ? ['settings'] : []), 'about', 'issues'] as const;
+  const tabIds = [
+    'overview',
+    ...(persistent ? ['settings'] : []),
+    'about',
+    'issues',
+  ] as const;
   const { hash } = useLocation();
-  const tab = tabIds.find((t) => t === query.get('tab')) ?? (hash.startsWith('#problem-') ? 'issues' : 'overview');
+  const tab =
+    tabIds.find((t) => t === query.get('tab')) ??
+    (hash.startsWith('#problem-') ? 'issues' : 'overview');
   const facts: FactItem[] = [
     { name: 'System', value: SYSTEM(r) },
     {
@@ -139,8 +146,16 @@ function RunnerBodyView({
         label="Runner sections"
         tabs={tabIds.map((t) =>
           t === 'issues'
-            ? { id: t, label: issuesLabel(issueCount), tone: issueCount > 0 ? ('problem' as const) : undefined }
-            : { id: t, label: { overview: 'Overview', settings: 'Settings', about: 'About' }[t] ?? t },
+            ? {
+                id: t,
+                label: issuesLabel(issueCount),
+                tone: issueCount > 0 ? ('problem' as const) : undefined,
+              }
+            : {
+                id: t,
+                label:
+                  { overview: 'Overview', settings: 'Settings', about: 'About' }[t] ?? t,
+              },
         )}
         current={tab}
         onChange={(next) =>
@@ -204,10 +219,16 @@ function RunnerBodyView({
               {cache}
             </Stack>
           </Pane>
-          {saveError ? <Message tone="problem">{`Could not save. ${saveError}`}</Message> : null}
+          {saveError ? (
+            <Message tone="problem">{`Could not save. ${saveError}`}</Message>
+          ) : null}
           <ActionBar
             label="Runner"
-            status={keeps !== keepSaved ? `Keep downloaded dependencies: ${keeps ? 'Yes' : 'No'}` : ''}
+            status={
+              keeps !== keepSaved
+                ? `Keep downloaded dependencies: ${keeps ? 'Yes' : 'No'}`
+                : ''
+            }
             primary={
               <Button
                 kind="primary"

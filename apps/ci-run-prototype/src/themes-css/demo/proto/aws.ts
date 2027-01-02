@@ -72,7 +72,8 @@ const hex = (n: number): string =>
   Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
 const digits = (n: number): string =>
   Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join('');
-const typeOf = (id: string): AwsType => AWS_TYPES.find((t) => t.id === id) ?? AWS_TYPES[0]!;
+const typeOf = (id: string): AwsType =>
+  AWS_TYPES.find((t) => t.id === id) ?? AWS_TYPES[0]!;
 
 /** Kept for the tab, so a reload keeps the connection the review made (the ids are built once, at run time). */
 function kept(key: string, make: () => string): string {
@@ -166,7 +167,13 @@ function overflow() {
     connected: Boolean(roleArn),
     external_id: externalId,
     role_name: 'crsp-overflow',
-    ...(roleArn ? { role_arn: roleArn, account_id: account, connected_at: new Date(connectedAt).toISOString() } : {}),
+    ...(roleArn
+      ? {
+          role_arn: roleArn,
+          account_id: account,
+          connected_at: new Date(connectedAt).toISOString(),
+        }
+      : {}),
     settings,
     spent_usd: roleArn ? (mode() === 'none' ? 0 : 11.37) : 0,
     instances: list,
@@ -245,7 +252,8 @@ export function installAws(mock: Mock): void {
           status: 400,
           error: {
             code: 'invalid',
-            message: 'That is not a role ARN. It looks like arn:aws:iam::<12 digits>:role/<name>.',
+            message:
+              'That is not a role ARN. It looks like arn:aws:iam::<12 digits>:role/<name>.',
           },
         };
       roleArn = arn;
@@ -258,28 +266,37 @@ export function installAws(mock: Mock): void {
       keep(undefined);
       return overflow();
     })
-    .on('POST', '/api/v1/aws/machines', (c: Body<{ region: string; image: string; type: string; count: number }>) => {
-      sync();
-      if (!roleArn)
-        return { status: 409, error: { code: 'not_connected', message: 'AWS is not connected.' } };
-      const b = c.body;
-      const count = Math.max(1, Math.min(10, Number(b?.count ?? 1)));
-      const l: Launch = {
-        id: `awsm-${hex(8)}`,
-        at: real(),
-        region: b?.region ?? settings.region,
-        image: b?.image ?? AWS_IMAGES[0].id,
-        type: b?.type ?? AWS_TYPES[0]!.id,
-        count,
-        stopped: false,
-        instance_ids: Array.from({ length: count }, () => `i-${hex(17)}`),
-      };
-      launches.set(l.id, l);
-      return launchOf(l);
-    })
+    .on(
+      'POST',
+      '/api/v1/aws/machines',
+      (c: Body<{ region: string; image: string; type: string; count: number }>) => {
+        sync();
+        if (!roleArn)
+          return {
+            status: 409,
+            error: { code: 'not_connected', message: 'AWS is not connected.' },
+          };
+        const b = c.body;
+        const count = Math.max(1, Math.min(10, Number(b?.count ?? 1)));
+        const l: Launch = {
+          id: `awsm-${hex(8)}`,
+          at: real(),
+          region: b?.region ?? settings.region,
+          image: b?.image ?? AWS_IMAGES[0].id,
+          type: b?.type ?? AWS_TYPES[0]!.id,
+          count,
+          stopped: false,
+          instance_ids: Array.from({ length: count }, () => `i-${hex(17)}`),
+        };
+        launches.set(l.id, l);
+        return launchOf(l);
+      },
+    )
     .on('GET', '/api/v1/aws/machines/:id', (_c: unknown, p: P) => {
       const l = launches.get(p.id ?? '');
-      return l ? launchOf(l) : { status: 404, error: { code: 'not_found', message: 'No such launch' } };
+      return l
+        ? launchOf(l)
+        : { status: 404, error: { code: 'not_found', message: 'No such launch' } };
     })
     .on('DELETE', '/api/v1/aws/machines/:id', (_c: unknown, p: P) => {
       const l = launches.get(p.id ?? '');

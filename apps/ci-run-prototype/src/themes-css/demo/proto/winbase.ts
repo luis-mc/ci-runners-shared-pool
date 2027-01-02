@@ -12,7 +12,16 @@
 import type { Mock } from '../fixtures';
 
 const KEY = 'crsp-proto-winbase';
-const MODES = ['two', 'none', 'downloading', 'building', 'expiring', 'expired', 'own', 'error'] as const;
+const MODES = [
+  'two',
+  'none',
+  'downloading',
+  'building',
+  'expiring',
+  'expired',
+  'own',
+  'error',
+] as const;
 type Mode = (typeof MODES)[number];
 
 export type BaseState =
@@ -79,14 +88,22 @@ const runs = new Map<string, Run>();
 function start(m: Mode): void {
   def = 'own';
   const held = (id: string, from = 0): void => {
-    runs.set(id, { at: performance.now(), hold: true, from, before: id === 'eval' ? evaluation('missing') : undefined });
+    runs.set(id, {
+      at: performance.now(),
+      hold: true,
+      from,
+      before: id === 'eval' ? evaluation('missing') : undefined,
+    });
   };
   if (m === 'none') {
     list = [];
     def = undefined;
   } else if (m === 'own') list = [own('built')];
   else if (m === 'downloading') {
-    list = [evaluation('downloading', { done_bytes: 2.1 * GB, total_bytes: TOTAL }), own('built')];
+    list = [
+      evaluation('downloading', { done_bytes: 2.1 * GB, total_bytes: TOTAL }),
+      own('built'),
+    ];
     held('eval', 2.1 * GB);
   } else if (m === 'building') {
     list = [evaluation('building'), own('built')];
@@ -98,7 +115,12 @@ function start(m: Mode): void {
     list = [evaluation('expired', { eval_ends_at: inDays(-3) }), own('built')];
     def = 'eval';
   } else if (m === 'error')
-    list = [evaluation('failed', { error: 'The connection to Microsoft dropped after 2.1 GB.' }), own('built')];
+    list = [
+      evaluation('failed', {
+        error: 'The connection to Microsoft dropped after 2.1 GB.',
+      }),
+      own('built'),
+    ];
   else {
     list = [evaluation('built', { eval_ends_at: inDays(143) }), own('building')];
     def = 'eval';
@@ -132,7 +154,9 @@ function advance(b: WindowsBase): WindowsBase {
 
 function read(): WindowsBases {
   if (!list) {
-    const asked = new URL(window.location.href).searchParams.get('winbase') as Mode | null;
+    const asked = new URL(window.location.href).searchParams.get(
+      'winbase',
+    ) as Mode | null;
     let mode: Mode = asked && MODES.includes(asked) ? asked : 'two';
     try {
       if (asked && MODES.includes(asked)) window.sessionStorage.setItem(KEY, asked);
@@ -157,39 +181,59 @@ function put(next: WindowsBase, before: WindowsBase | undefined): void {
 export function installWindowsBase(mock: Mock): void {
   mock
     .on('GET', '/api/v1/windows/bases', () => read())
-    .on('POST', '/api/v1/windows/bases', (c: { body?: { source?: string; name?: string; size?: number } }) => {
-      read();
-      if (c.body?.source === 'own') {
-        const { edition: _unknownUntilRead, ...row } = own('importing');
-        put(
-          {
-            ...row,
-            id: `own-${Date.now()}`,
-            iso_name: c.body.name ?? '',
-            iso_hash: 'b71f9c2e',
-            done_bytes: 0,
-            total_bytes: c.body.size ?? TOTAL,
-          },
-          undefined,
-        );
-      } else put(evaluation('downloading', { done_bytes: 0, total_bytes: TOTAL }), undefined);
-      return read();
-    })
-    .on('POST', '/api/v1/windows/bases/:id/download', (_c: unknown, params: Record<string, string>) => {
-      const b = read().items.find((x) => x.id === params.id);
-      if (b) put(evaluation('downloading', { done_bytes: 0, total_bytes: TOTAL }), b);
-      return read();
-    })
-    .on('POST', '/api/v1/windows/bases/:id/stop', (_c: unknown, params: Record<string, string>) => {
-      const id = params.id ?? '';
-      read();
-      const before = runs.get(id)?.before;
-      runs.delete(id);
-      list = (list ?? []).flatMap((b) => (b.id !== id ? [b] : before ? [before] : []));
-      return read();
-    })
-    .on('POST', '/api/v1/windows/bases/:id/default', (_c: unknown, params: Record<string, string>) => {
-      def = params.id;
-      return read();
-    });
+    .on(
+      'POST',
+      '/api/v1/windows/bases',
+      (c: { body?: { source?: string; name?: string; size?: number } }) => {
+        read();
+        if (c.body?.source === 'own') {
+          const { edition: _unknownUntilRead, ...row } = own('importing');
+          put(
+            {
+              ...row,
+              id: `own-${Date.now()}`,
+              iso_name: c.body.name ?? '',
+              iso_hash: 'b71f9c2e',
+              done_bytes: 0,
+              total_bytes: c.body.size ?? TOTAL,
+            },
+            undefined,
+          );
+        } else
+          put(
+            evaluation('downloading', { done_bytes: 0, total_bytes: TOTAL }),
+            undefined,
+          );
+        return read();
+      },
+    )
+    .on(
+      'POST',
+      '/api/v1/windows/bases/:id/download',
+      (_c: unknown, params: Record<string, string>) => {
+        const b = read().items.find((x) => x.id === params.id);
+        if (b) put(evaluation('downloading', { done_bytes: 0, total_bytes: TOTAL }), b);
+        return read();
+      },
+    )
+    .on(
+      'POST',
+      '/api/v1/windows/bases/:id/stop',
+      (_c: unknown, params: Record<string, string>) => {
+        const id = params.id ?? '';
+        read();
+        const before = runs.get(id)?.before;
+        runs.delete(id);
+        list = (list ?? []).flatMap((b) => (b.id !== id ? [b] : before ? [before] : []));
+        return read();
+      },
+    )
+    .on(
+      'POST',
+      '/api/v1/windows/bases/:id/default',
+      (_c: unknown, params: Record<string, string>) => {
+        def = params.id;
+        return read();
+      },
+    );
 }

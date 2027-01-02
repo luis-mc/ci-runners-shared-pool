@@ -13,7 +13,8 @@ export const RUNNER_WORDS = {
   // LOOK393 (D713): the fleet list is read only; runners are made and removed on the machine page.
   searchLabel: 'Search runners',
   searchPlaceholder: 'Name or label',
-  empty: 'No runners yet. Windows and macOS machines get runners from their machine page. Linux jobs need none.',
+  empty:
+    'No runners yet. Windows and macOS machines get runners from their machine page. Linux jobs need none.',
   openMachines: 'Open Machines',
   noMatch: (n: number) =>
     `${n} runners are hidden by the search and the filters. Clear them to see all.`,
@@ -55,7 +56,8 @@ export const RUNNER_WORDS = {
   removeRegistration: 'Remove registration',
   removing: 'Removing',
   removeTitle: (name: string) => `Remove the registration ${name}?`,
-  removeLine1: (name: string, repo: string) => `The registration ${name} on GitHub for ${repo}.`,
+  removeLine1: (name: string, repo: string) =>
+    `The registration ${name} on GitHub for ${repo}.`,
   removeLine2: 'Nothing runs it now. No job is lost.',
   removeFailed: 'Could not remove the registration.',
 } as const;
@@ -69,7 +71,8 @@ export const REMOVE_WORDS = {
   intro: (name: string, machine: string) => `Remove ${name} from ${machine}. This goes:`,
   registration: (repo: string) => `Its registration on GitHub for ${repo}`,
   service: (unit: string) => `Its service on the machine: ${unit}`,
-  files: (path: string, cache: string) => `Its files in ${path}, with its dependency cache (${cache})`,
+  files: (path: string, cache: string) =>
+    `Its files in ${path}, with its dependency cache (${cache})`,
   record: 'Its record in crsp',
   kept: 'Nothing is kept. crsp can make the runner again.',
   remove: 'Remove',
@@ -115,7 +118,8 @@ export const VM_START_WORDS = {
   withinAim: ', within the aim',
   overAim: ', over the aim',
   fewBelow: 10,
-  few: (n: number) => `Only ${n} ${n === 1 ? 'start' : 'starts'} so far. The usual time firms up as more jobs start.`,
+  few: (n: number) =>
+    `Only ${n} ${n === 1 ? 'start' : 'starts'} so far. The usual time firms up as more jobs start.`,
   slow: (part: string) =>
     `Windows jobs start slower than the aim. The longest part is ${part}. The cause is the image, the disk or this machine, so there is nothing to press here.`,
   none: 'No Windows job has started a virtual machine on this machine yet. The times show here after the first one.',
